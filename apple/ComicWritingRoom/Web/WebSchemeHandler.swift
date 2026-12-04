@@ -41,7 +41,12 @@ final class WebSchemeHandler: NSObject, WKURLSchemeHandler {
                 "Content-Length": String(resource.data.count),
                 "Cache-Control": "no-store"
             ]
-        ) else { return }
+        ) else {
+            if !isStopped(id) {
+                urlSchemeTask.didFailWithError(URLError(.badServerResponse))
+            }
+            return
+        }
         guard !isStopped(id) else { return }
         urlSchemeTask.didReceive(response)
         guard !isStopped(id) else { return }

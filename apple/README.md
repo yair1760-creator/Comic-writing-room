@@ -26,7 +26,7 @@ The Development Team is blank on purpose. The bundle id is `com.yairhefetz.comic
 6. Check **Automatically manage signing**.
 7. In **Team**, choose your personal Apple ID. If it is not listed, open Xcode, then Settings, then Accounts, click the plus button, and add the Apple ID. Then come back and pick that team.
 8. Leave the bundle id as `com.yairhefetz.comicwritingroom`. If Apple says that id is already in use, add a word at the end, such as `com.yairhefetz.comicwritingroom.yair`, and use the same id later.
-9. Confirm **iCloud** is not in the capabilities list. Do not add it. The paid developer account is not active yet, and iCloud signing would fail on a free team.
+9. Confirm **iCloud** is not in the capabilities list. Do not add it. The paid developer account is not active yet, and iCloud signing would fail on a free team. The Mac sandbox file does include outgoing network access. Leave that on. The web view needs it to draw the page, even though the page itself is inside the app.
 10. The Mac build uses `Config/ComicWritingRoom.mac.entitlements` (App Sandbox, the file panel, and JavaScript). The iPhone build does not use that file. That is expected.
 
 The red "Signing requires a development team" line goes away after the team is selected.

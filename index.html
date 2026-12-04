@@ -2411,6 +2411,8 @@ button:focus-visible {
   }
 
   function storageProtocolRisk() {
+    // cwr: is the app's own origin. It keeps localStorage and must keep rendering.
+    // Only file, blob, and about are unsafe.
     try {
       var p = location.protocol;
       return p === 'file:' || p === 'blob:' || p === 'about:';
@@ -4899,7 +4901,10 @@ button:focus-visible {
       updateSaveWarning(true);
       syncAmbient();
       showSplash();
-      if (!window.desktopAPI && !nativeHost() && 'serviceWorker' in navigator && !location.protocol.startsWith('file')) {
+      var pageProtocol = '';
+      try { pageProtocol = location.protocol; } catch (e) { pageProtocol = ''; }
+      var isWebOrigin = pageProtocol === 'http:' || pageProtocol === 'https:';
+      if (!window.desktopAPI && !nativeHost() && isWebOrigin && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(function () {});
       }
 

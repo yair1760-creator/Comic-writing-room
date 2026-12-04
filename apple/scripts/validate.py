@@ -156,6 +156,8 @@ def main() -> None:
         fail("mac sandbox missing")
     if entitlements.get("com.apple.security.cs.allow-jit") is not True:
         fail("mac web view jit entitlement missing")
+    if entitlements.get("com.apple.security.network.client") is not True:
+        fail("mac web view needs network.client even for the custom scheme")
 
     for path in APPLE.rglob("Contents.json"):
         json.loads(path.read_text())

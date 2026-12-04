@@ -49,6 +49,7 @@ if (!html.includes("importJsonFile(file)")) fail("import no longer uses importJs
 if (!html.includes("action: 'exportFile'")) fail("export bridge missing");
 if (!html.includes("action: 'importJson'")) fail("import bridge missing");
 if (!html.includes("!nativeHost()")) fail("service worker still registers inside the app");
+if (!html.includes("pageProtocol === 'https:'")) fail("service worker must stay off the app scheme");
 
 const downloadStart = html.indexOf("function downloadFile");
 const blobStart = html.indexOf("new Blob([text]", downloadStart);
