@@ -7,3 +7,5 @@ Your writing is saved only in the browser or home-screen app on the device you t
 Open the GitHub Pages site in Safari on iPhone, then Share, then Add to Home Screen.
 
 To move writing to another device, use Export JSON, then Import JSON.
+
+The iPhone and Mac app is in [apple/README.md](apple/README.md). This folder is still the website.

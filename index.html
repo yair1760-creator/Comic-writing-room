@@ -1711,6 +1711,30 @@ button, .btn, a.btn { touch-action: manipulation; }
     return !!(window.desktopAPI && window.desktopAPI.isDesktop);
   }
 
+  /* cwr-native-start */
+  // The GitHub Pages site has no native handler, so this stays null in the browser.
+  function nativeHost() {
+    try {
+      var handlers = window.webkit && window.webkit.messageHandlers;
+      if (!handlers || !handlers.comicWritingRoom) return null;
+      return handlers.comicWritingRoom;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function decodeBase64Utf8(b64) {
+    var binary = atob(b64);
+    var bytes = new Uint8Array(binary.length);
+    var i;
+    for (i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    var encoded = '';
+    for (i = 0; i < bytes.length; i++) encoded += '%' + ('00' + bytes[i].toString(16)).slice(-2);
+    try { return decodeURIComponent(encoded); } catch (err) { return binary; }
+  }
+  /* cwr-native-end */
+
   function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -2509,6 +2533,18 @@ button, .btn, a.btn { touch-action: manipulation; }
   }
 
   function downloadFile(name, text, mime) {
+    var host = nativeHost();
+    if (host) {
+      try {
+        host.postMessage({
+          action: 'exportFile',
+          filename: name,
+          text: text,
+          mime: mime || 'application/octet-stream'
+        });
+        return;
+      } catch (err) {}
+    }
     var blob = new Blob([text], { type: mime || 'application/octet-stream' });
     if (isAppleTouch() && navigator.share && navigator.canShare) {
       try {
@@ -4233,6 +4269,13 @@ button, .btn, a.btn { touch-action: manipulation; }
     $('btn-export-json').addEventListener('click', exportJson);
     $('btn-export-text').addEventListener('click', exportMarkdown);
     $('btn-import').addEventListener('click', function () {
+      var host = nativeHost();
+      if (host) {
+        try {
+          host.postMessage({ action: 'importJson' });
+          return;
+        } catch (err) {}
+      }
       $('import-file').click();
     });
     $('import-file').addEventListener('change', function (event) {
@@ -4369,7 +4412,7 @@ button, .btn, a.btn { touch-action: manipulation; }
       bindExitSave();
       updateSaveWarning(true);
       showSplash();
-      if (!window.desktopAPI && 'serviceWorker' in navigator && !location.protocol.startsWith('file')) {
+      if (!window.desktopAPI && !nativeHost() && 'serviceWorker' in navigator && !location.protocol.startsWith('file')) {
         navigator.serviceWorker.register('sw.js').catch(function () {});
       }
 
@@ -4393,6 +4436,25 @@ button, .btn, a.btn { touch-action: manipulation; }
       ready();
     }
   }
+
+  window.__cwrNative = {
+    deliverImport: function (filename, base64Text) {
+      var text;
+      try {
+        text = decodeBase64Utf8(String(base64Text || ''));
+      } catch (err) {
+        openModal({
+          text: 'This file could not be read. It may not be a valid backup.',
+          confirm: 'OK',
+          hideCancel: true
+        }).then(function () { resetModalButtons(); });
+        return;
+      }
+      var name = filename ? String(filename) : 'comic-writing-room.json';
+      var file = new File([text], name, { type: 'application/json' });
+      importJsonFile(file);
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
