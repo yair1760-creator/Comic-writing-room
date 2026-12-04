@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
   <title>Comic Writing Room</title>
-  <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/AppIcon.svg" type="image/svg+xml">
   <style>
 :root, [data-theme="dark"] {
   color-scheme: dark;
@@ -1587,8 +1587,37 @@ button:focus-visible {
 </head>
 <body>
 
+  <div class="onboarding" id="onboarding" hidden>
+    <div class="onboarding-frame">
+      <button type="button" class="onboarding-skip" id="onboarding-skip">Skip</button>
+      <section class="onboarding-screen" data-step="0">
+        <img src="icons/onboarding-1-write-your-comic-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Write it like a comic.</h2>
+          <p>Pages, panels and captions, laid out the way comics are made.</p>
+        </div>
+      </section>
+      <section class="onboarding-screen" data-step="1" hidden>
+        <img src="icons/onboarding-2-pick-a-genre-look-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Pick a look for every genre.</h2>
+          <p>Chill, horror, action, sci-fi or noir. Switch anytime.</p>
+        </div>
+      </section>
+      <section class="onboarding-screen" data-step="2" hidden>
+        <img src="icons/onboarding-3-stays-on-your-device-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Your work stays on your device.</h2>
+          <p>Saved right here. Export a backup file and import it anywhere.</p>
+        </div>
+      </section>
+      <div class="onboarding-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+      <button type="button" class="btn btn-accent" id="onboarding-next">Continue</button>
+    </div>
+  </div>
   <div class="splash" id="splash">
     <div class="splash-inner">
+      <div class="empty-art empty-art-comics" id="splash-empty" hidden aria-hidden="true"></div>
       <p class="eyebrow">Comic Writing Room</p>
       <h1 class="splash-title" id="splash-title">Your Story</h1>
       <div class="splash-rule"></div>
@@ -2765,6 +2794,10 @@ button:focus-visible {
     renderPlotBeats();
   }
 
+  function emptyFigure(kind) {
+    return el('div', { className: 'empty-art empty-art-' + kind, 'aria-hidden': 'true' });
+  }
+
   function renderScript() {
     var root = $('list-script');
     root.innerHTML = '';
@@ -2773,6 +2806,7 @@ button:focus-visible {
     ]));
 
     if (!state.pages.length) {
+      root.appendChild(emptyFigure('page'));
       root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
       return;
     }
@@ -2800,6 +2834,7 @@ button:focus-visible {
           el('button', { type: 'button', 'data-action': 'page-delete', 'aria-label': 'Delete page', text: 'Delete' })
         ])
       ]));
+      if (!(page.panels || []).length) block.appendChild(emptyFigure('page'));
 
       (page.panels || []).forEach(function (panel, panelIndex) {
         var card = el('div', { className: 'panel-card', 'data-panel-id': panel.id });
@@ -4311,11 +4346,12 @@ button:focus-visible {
       ? 'Drop images here, or choose files. They are copied into this app’s data folder.'
       : 'Drop images here, or choose files. They are stored in this browser. Large files can fill it; try to keep each image under 1.5 MB.' }));
     drop.appendChild(el('button', { type: 'button', className: 'btn btn-accent', id: 'btn-mood-add', text: 'Add images' }));
+    if (!(state.moodBoard || []).length) {
+      root.appendChild(emptyFigure('mood'));
+      root.appendChild(el('p', { className: 'empty', text: 'No images yet.' }));
+    }
     root.appendChild(drop);
     var grid = el('div', { className: 'mood-grid' });
-    if (!(state.moodBoard || []).length) {
-      grid.appendChild(el('p', { className: 'empty', text: 'No images yet.' }));
-    }
     (state.moodBoard || []).forEach(function (item) {
       var tile = el('div', { className: 'mood-tile', 'data-id': item.id });
       var img = el('img', { alt: item.name || 'Image' });
@@ -4514,12 +4550,66 @@ button:focus-visible {
     return Promise.all(jobs).then(function () { return copy; });
   }
 
+  function roomIsEmpty() {
+    var fields = state.fields || {};
+    var keys = Object.keys(fields);
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      if (String(fields[keys[i]] || '').trim()) return false;
+    }
+    if ((state.pages || []).length) return false;
+    if ((state.moodBoard || []).length) return false;
+    var lists = ['locations', 'characters', 'creatures', 'issues', 'plotBeats'];
+    for (i = 0; i < lists.length; i++) {
+      if ((state[lists[i]] || []).length) return false;
+    }
+    return true;
+  }
+
   function showSplash() {
     var splash = $('splash');
     if (!splash) return;
     var title = (state.fields.title || '').trim() || 'Your Story';
     $('splash-title').textContent = title;
+    var art = $('splash-empty');
+    if (art) art.hidden = !roomIsEmpty();
     splash.classList.remove('is-hidden');
+  }
+
+  var ONBOARDING_KEY = 'comic-writing-room-onboarding-seen';
+  var onboardingStep = 0;
+
+  function onboardingSeen() {
+    try { return localStorage.getItem(ONBOARDING_KEY) === '1'; }
+    catch (err) { return true; }
+  }
+
+  function finishOnboarding() {
+    try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (err) {}
+    var board = $('onboarding');
+    if (board) board.hidden = true;
+    showSplash();
+  }
+
+  function showOnboardingStep(step) {
+    onboardingStep = step;
+    document.querySelectorAll('.onboarding-screen').forEach(function (screen, index) {
+      screen.hidden = index !== step;
+    });
+    var next = $('onboarding-next');
+    if (next) next.textContent = step === 2 ? 'Get Started' : 'Continue';
+    var skip = $('onboarding-skip');
+    if (skip) skip.hidden = step === 2;
+    document.querySelectorAll('.onboarding-dots span').forEach(function (dot, index) {
+      dot.classList.toggle('is-on', index === step);
+    });
+  }
+
+  function openOnboarding() {
+    var board = $('onboarding');
+    if (!board) return;
+    board.hidden = false;
+    showOnboardingStep(0);
   }
 
   function hideSplash() {
@@ -4602,6 +4692,11 @@ button:focus-visible {
       });
     }
     if ($('splash-continue')) $('splash-continue').addEventListener('click', hideSplash);
+    if ($('onboarding-skip')) $('onboarding-skip').addEventListener('click', finishOnboarding);
+    if ($('onboarding-next')) $('onboarding-next').addEventListener('click', function () {
+      if (onboardingStep >= 2) finishOnboarding();
+      else showOnboardingStep(onboardingStep + 1);
+    });
     if ($('list-plotBeats')) {
       $('list-plotBeats').addEventListener('click', function (event) { onListClick('plotBeats', event); });
       $('list-plotBeats').addEventListener('input', function (event) { onListInput('plotBeats', event); });
@@ -4715,9 +4810,19 @@ button:focus-visible {
         button.type = 'button';
         button.className = 'genre-card';
         button.setAttribute('data-genre', genre.id);
-        button.innerHTML = '<span></span><small></small>';
-        button.querySelector('span').textContent = genre.name;
-        button.querySelector('small').textContent = genre.mood;
+        var thumb = document.createElement('img');
+        thumb.className = 'genre-thumb';
+        thumb.alt = '';
+        thumb.src = 'icons/thumb-' + genre.id + '-512.png';
+        thumb.width = 512;
+        thumb.height = 512;
+        var name = document.createElement('span');
+        name.textContent = genre.name;
+        var mood = document.createElement('small');
+        mood.textContent = genre.mood;
+        button.appendChild(thumb);
+        button.appendChild(name);
+        button.appendChild(mood);
         button.addEventListener('click', function () {
           state.genre = genre.id;
           applyTheme();
@@ -4795,6 +4900,8 @@ button:focus-visible {
     });
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
+        var board = $('onboarding');
+        if (board && !board.hidden) { finishOnboarding(); return; }
         if (mentionState && mentionState.open) { hideMentions(); return; }
         if (document.querySelector('.popover.is-open')) { closePopovers(); return; }
         if ($('modal').classList.contains('is-open')) {
@@ -4901,6 +5008,7 @@ button:focus-visible {
       updateSaveWarning(true);
       syncAmbient();
       showSplash();
+      if (!onboardingSeen()) openOnboarding();
       var pageProtocol = '';
       try { pageProtocol = location.protocol; } catch (e) { pageProtocol = ''; }
       var isWebOrigin = pageProtocol === 'http:' || pageProtocol === 'https:';

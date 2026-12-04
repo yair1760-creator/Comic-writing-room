@@ -92,7 +92,8 @@ Keep this Xcode project inside the `apple` folder. The script looks one level up
 - Signing & Capabilities does not list iCloud.
 - The destination is your iPhone, or My Mac.
 - The build log has a step named **Sync Web App**. If the app says the writing room files are missing, that step did not run. Build again from this repo, not from a copied `.xcodeproj` sitting somewhere else.
-- The icon is a cream moon inside an ember panel frame, with no lettering. The drawing is `icons/app-icon.svg`. Replace the PNGs in `ComicWritingRoom/Assets.xcassets/AppIcon.appiconset` if you want a different picture. Do not put story text on it.
+- The icon is a cream moon inside an ember panel frame, with no lettering. Vector sources are `icons/AppIcon.svg`, `icons/AppIcon-dark.svg`, and `icons/AppIcon-tinted.svg`. The finished PNGs live in `ComicWritingRoom/Assets.xcassets/AppIcon.appiconset`. Every file in that folder is named in `Contents.json`. Do not drop an extra PNG in there, and do not put story text on the icon.
+- The first launch shows three short screens. Skip, or Get Started on the last one, and they stay dismissed. That flag is its own browser setting, not part of the comic file, so Export JSON is unchanged.
 - Quit and reopen the app once, with something typed or imported, and confirm it is still there.
 - In Xcode you can run the **ComicWritingRoomTests** scheme test action (Command-U) after the team is set. Those tests cover the file bridge and the storage rules. They do not contain a story.
 

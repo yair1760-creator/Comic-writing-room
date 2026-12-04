@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<clipPath id="panel"><rect x="214" y="214" width="596" height="596" rx="70"/></clipPath>
+<mask id="crescent"><rect width="1024" height="1024" fill="#000"/><circle cx="478" cy="488" r="196" fill="#fff"/><circle cx="566" cy="420" r="168" fill="#000"/></mask>
+<radialGradient id="g" cx="50%" cy="46%" r="50%"><stop offset="0" stop-color="#E8743B" stop-opacity=".22"/><stop offset="1" stop-color="#E8743B" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="4.2" fill="#F08A50" fill-opacity=".55"/></pattern>
+<linearGradient id="fade" x1="1" y1="1" x2=".55" y2=".55"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="dotmask"><polygon points="810,640 810,810 520,810" fill="url(#fade)"/></mask>
+<mask id="gap"><rect width="1024" height="1024" fill="#fff"/><line x1="410" y1="864" x2="900" y2="590" stroke="#000" stroke-width="56"/></mask>
+</defs>
+<g mask="url(#gap)">
+<g clip-path="url(#panel)"><polygon points="560,810 810,670 810,810" fill="url(#dots)"/></g>
+<rect x="236" y="236" width="552" height="552" rx="52" fill="none" stroke="#F08A50" stroke-width="44"/>
+</g>
+<g clip-path="url(#panel)">
+<line x1="410" y1="833" x2="900" y2="559" stroke="#F08A50" stroke-width="18"/>
+<line x1="410" y1="895" x2="900" y2="621" stroke="#F08A50" stroke-width="18"/></g>
+<rect width="1024" height="1024" fill="#F2E6D2" mask="url(#crescent)"/>
+</svg>

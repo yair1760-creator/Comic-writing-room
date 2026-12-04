@@ -1,5 +1,5 @@
 /* Comic Writing Room phone shell — caches the empty app only. */
-var CACHE = 'cwr-phone-v1.3.0';
+var CACHE = 'cwr-phone-v1.4.0';
 var ASSETS = [
   './',
   './index.html',
@@ -10,6 +10,9 @@ var ASSETS = [
   './styles/comic-base.css',
   './styles/comic-integrate.css',
   './styles/drips.svg',
+  './styles/empty-no-comics.svg',
+  './styles/empty-page.svg',
+  './styles/empty-moodboard.svg',
   './fonts/Bangers-Regular.ttf',
   './fonts/Fredoka-Variable.ttf',
   './fonts/Creepster-Regular.ttf',
@@ -19,8 +22,18 @@ var ASSETS = [
   './fonts/Rubik-Variable.ttf',
   './fonts/FrankRuhlLibre-Variable.ttf',
   './fonts/ComicNeue-Bold.ttf',
-  './icons/app-icon.svg',
-  './icons/app-icon-tinted.svg',
+  './icons/AppIcon.svg',
+  './icons/AppIcon-dark.svg',
+  './icons/AppIcon-tinted.svg',
+  './icons/thumb-midnight-512.png',
+  './icons/thumb-chill-512.png',
+  './icons/thumb-horror-512.png',
+  './icons/thumb-action-512.png',
+  './icons/thumb-scifi-512.png',
+  './icons/thumb-noir-512.png',
+  './icons/onboarding-1-write-your-comic-1024.png',
+  './icons/onboarding-2-pick-a-genre-look-1024.png',
+  './icons/onboarding-3-stays-on-your-device-1024.png',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

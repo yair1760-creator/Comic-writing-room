@@ -44,6 +44,23 @@ const decoded = sandbox.decodeBase64Utf8(Buffer.from('{"version":1}', "utf8").to
 if (decoded !== '{"version":1}') fail(`base64 decode returned ${decoded}`);
 
 if (!html.includes("var STORAGE_KEY = 'comic-writing-room-v1';")) fail("storage key changed");
+if (!html.includes("var ONBOARDING_KEY = 'comic-writing-room-onboarding-seen';")) {
+  fail("onboarding flag must use its own key");
+}
+if (html.includes("onboarding") && html.slice(html.indexOf("function stateForSave"), html.indexOf("function normalizeMoodItem")).includes("ONBOARDING")) {
+  fail("onboarding flag leaked into the saved comic");
+}
+for (const line of [
+  "Write it like a comic.",
+  "Pages, panels and captions, laid out the way comics are made.",
+  "Pick a look for every genre.",
+  "Chill, horror, action, sci-fi or noir. Switch anytime.",
+  "Your work stays on your device.",
+  "Saved right here. Export a backup file and import it anywhere.",
+  "Get Started",
+]) {
+  if (!html.includes(line)) fail(`onboarding copy missing: ${line}`);
+}
 if (!html.includes("JSON.stringify(payload, null, 2)")) fail("export JSON shape changed");
 if (!html.includes("importJsonFile(file)")) fail("import no longer uses importJsonFile");
 if (!html.includes("action: 'exportFile'")) fail("export bridge missing");

@@ -182,18 +182,18 @@ def main() -> None:
     if ("mac", None, "1024x1024", "1x") in roles:
         fail("mac 1024@1x is not a real icon slot")
     expected_pixels = {
-        "AppIcon.png": (1024, 1024),
-        "AppIcon-dark.png": (1024, 1024),
-        "AppIcon-tinted.png": (1024, 1024),
-        "mac-16.png": (16, 16),
+        "AppIcon-1024.png": (1024, 1024),
+        "AppIcon-1024-dark.png": (1024, 1024),
+        "AppIcon-1024-tinted.png": (1024, 1024),
+        "mac-16@1x.png": (16, 16),
         "mac-16@2x.png": (32, 32),
-        "mac-32.png": (32, 32),
+        "mac-32@1x.png": (32, 32),
         "mac-32@2x.png": (64, 64),
-        "mac-128.png": (128, 128),
+        "mac-128@1x.png": (128, 128),
         "mac-128@2x.png": (256, 256),
-        "mac-256.png": (256, 256),
+        "mac-256@1x.png": (256, 256),
         "mac-256@2x.png": (512, 512),
-        "mac-512.png": (512, 512),
+        "mac-512@1x.png": (512, 512),
         "mac-512@2x.png": (1024, 1024),
     }
     for name, (width, height) in expected_pixels.items():
