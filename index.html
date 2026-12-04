@@ -157,7 +157,7 @@ body::after {
   font-family: var(--ui);
 }
 
-#saved-indicator { color: var(--saved); font-weight: 700; min-width: 4.8rem; }
+#saved-indicator { color: var(--saved); font-weight: 700; min-width: 0; justify-content: center; }
 #saved-indicator.is-saving { color: var(--muted); font-weight: 500; }
 
 .goal {
@@ -577,8 +577,8 @@ button.btn.is-on {
 .page-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
@@ -597,7 +597,7 @@ button.btn.is-on {
   background:
     linear-gradient(180deg, var(--surface-2), var(--input));
   border-radius: 4px;
-  padding: 12px 12px 6px;
+  padding: 12px 12px 8px;
   margin: 0 0 16px;
   box-shadow: 0 8px 0 -2px var(--bg-deep), 0 0 0 1px var(--border);
   position: relative;
@@ -696,7 +696,8 @@ button.btn.is-on {
 
 .toasts {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
+  inset-inline-start: auto;
   bottom: 20px;
   z-index: 40;
   display: flex;
@@ -807,7 +808,7 @@ html.is-focus {
   .main { padding: 18px 14px 64px; }
   textarea { min-height: 10rem; }
   .title-card h2 { font-size: 1.6rem; }
-  .toasts { right: 10px; left: 10px; bottom: 10px; }
+  .toasts { inset-inline-end: 10px; inset-inline-start: 10px; bottom: 10px; }
   .toast { max-width: none; }
 }
 
@@ -1157,20 +1158,28 @@ html, body {
 }
 button, .btn, a.btn { touch-action: manipulation; }
 
+@media (pointer: coarse), (max-width: 899px) {
+  .btn, button.btn, .entry-actions button, .card-actions button, .index-card .card-actions button {
+    min-height: 44px;
+  }
+  .entry-actions button, .card-actions button, .index-card .card-actions button {
+    min-width: 44px;
+  }
+}
 @media (max-width: 800px) {
   .header, .focus-bar {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
     padding-left: max(12px, var(--safe-left));
     padding-right: max(12px, var(--safe-right));
   }
   .btn {
     min-height: 44px;
-    padding: 10px 14px;
+    padding: 12px;
   }
   .sidebar button {
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 12px;
   }
   .entry-actions button,
   .card-actions button,
@@ -1432,8 +1441,8 @@ input[type="number"]:focus,
 textarea:focus,
 select:focus,
 button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
   border-color: var(--focus);
   box-shadow: none;
 }
@@ -1491,8 +1500,11 @@ button:focus-visible {
 @media (max-width: 899px) {
   .header, .focus-bar { padding-left: 12px; padding-right: 12px; }
   .brand-mark { display: none; }
+  .header-top { flex-wrap: wrap; gap: 8px; }
+  .brand { flex: 1 1 auto; min-width: 8rem; }
+  .brand h1 { white-space: normal; overflow: visible; text-overflow: unset; }
+  .toolbar-end { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
   .toolbar-end .btn, .save-pill { padding-inline: 12px; }
-  .header-top { gap: 8px; }
   .main { padding: 16px 16px 80px; }
   .body { flex-direction: column; }
   .sidebar {
@@ -1586,7 +1598,7 @@ button:focus-visible {
   <div class="splash" id="splash">
     <div class="splash-inner">
       <div class="empty-art empty-art-comics" id="splash-empty" hidden aria-hidden="true"></div>
-      <p class="eyebrow">Comic Writing Room</p>
+      <p class="eyebrow" dir="auto">Comic Writing Room</p>
       <h1 class="splash-title" id="splash-title">Your Story</h1>
       <div class="splash-rule"></div>
       <div class="splash-actions">
@@ -1605,10 +1617,10 @@ button:focus-visible {
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="2" width="5" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4h8M9 9h8M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
         <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0E0A0B"/><rect x="4.5" y="4.5" width="23" height="23" rx="5" fill="none" stroke="#E8743B" stroke-width="1.6"/><path d="M19 8.2a6.2 6.2 0 1 0 0 13.2 5.2 5.2 0 1 1 0-13.2z" fill="#E6D5BE"/></svg>
+          <img class="brand-mark" src="icons/AppIcon.svg" alt="" width="28" height="28">
           <h1 id="project-title">Comic Writing Room</h1>
         </div>
-        <span id="saved-indicator" class="save-pill">Saved</span>
+        <span id="saved-indicator" class="save-pill" dir="ltr">Saved</span>
         <div class="toolbar-end">
           <button type="button" class="btn" id="btn-focus" title="Into the Dark">Focus</button>
           <div class="more-wrap">
@@ -1639,20 +1651,20 @@ button:focus-visible {
               <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
               <button type="button" class="btn" id="btn-genre">Genre</button>
               <button type="button" class="btn" id="theme-toggle">Light</button>
-              <button type="button" class="btn" id="btn-lang">עברית</button>
+              <button type="button" class="btn" id="btn-lang" lang="he">עברית</button>
             </div>
           </div>
         </div>
       </div>
       <div class="status">
-        <span id="word-count-current">0 words</span>
-        <span id="word-count-total">0 total</span>
-        <span id="streak-label">No streak</span>
+        <span id="word-count-current" dir="ltr">0 words</span>
+        <span id="word-count-total" dir="ltr">0 total</span>
+        <span id="streak-label" dir="ltr">No streak</span>
         <div class="goal" id="goal-wrap" title="Daily word goal">
           <div class="goal-bar"><div id="goal-fill"></div></div>
-          <span id="goal-label">0 / 500</span>
+          <span id="goal-label" dir="ltr">0 / 500</span>
         </div>
-        <span id="sprint-readout"></span>
+        <span id="sprint-readout" dir="ltr"></span>
       </div>
     </header>
     <div class="focus-bar" id="focus-bar">
@@ -1674,9 +1686,9 @@ button:focus-visible {
       <main class="main" id="main">
         <section class="panel" id="panel-titlePitch">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Title</span>
@@ -1689,9 +1701,9 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-theme">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Theme</span>
@@ -1700,9 +1712,9 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-worldRules">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>World &amp; Rules</span>
@@ -1711,33 +1723,33 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-locations">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-locations"></div>
         </section>
         <section class="panel" id="panel-characters">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-characters"></div>
         </section>
         <section class="panel" id="panel-creatures">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-creatures"></div>
         </section>
         <section class="panel" id="panel-factions">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Factions / Communities</span>
@@ -1746,9 +1758,9 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-plotOutline">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Plot Outline</span>
@@ -1759,33 +1771,33 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-issues">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-issues"></div>
         </section>
         <section class="panel" id="panel-corkboard">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-corkboard"></div>
         </section>
         <section class="panel" id="panel-script">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-script"></div>
         </section>
         <section class="panel" id="panel-dialogueNotes">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Dialogue Notes</span>
@@ -1794,9 +1806,9 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-artNotes">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Art &amp; Visual Notes</span>
@@ -1805,18 +1817,18 @@ button:focus-visible {
         </section>
         <section class="panel" id="panel-moodBoard">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-moodBoard"></div>
           <input type="file" id="mood-file" class="hidden-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
         </section>
         <section class="panel" id="panel-scratchpad">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Ideas / Scratchpad</span>
@@ -2334,7 +2346,10 @@ button:focus-visible {
     document.documentElement.lang = he ? 'he' : 'en';
     document.documentElement.dir = he ? 'rtl' : 'ltr';
     var btn = $('btn-lang');
-    if (btn) btn.textContent = he ? 'English' : 'עברית';
+    if (btn) {
+      btn.textContent = he ? 'English' : 'עברית';
+      btn.lang = he ? 'en' : 'he';
+    }
   }
 
   function applyTheme() {
@@ -4845,15 +4860,45 @@ button:focus-visible {
       });
       applyTheme();
     }
-    function openGenreSheet() {
+    var genreOpener = null;
+    function genreFocusables(sheet) {
+      var nodes = sheet.querySelectorAll('button, [href], input, select, textarea');
+      var list = [];
+      var i;
+      for (i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.disabled || node.closest('[hidden]')) continue;
+        var style = window.getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        list.push(node);
+      }
+      return list;
+    }
+    function openGenreSheet(event) {
       var sheet = $('genre-sheet');
       if (!sheet) return;
+      genreOpener = event && event.currentTarget ? event.currentTarget : document.activeElement;
       applyTheme();
       sheet.classList.add('is-open');
+      var closeBtn = $('genre-close');
+      if (closeBtn) closeBtn.focus();
+    }
+    function visibleFocus(node) {
+      if (!node || !node.focus) return null;
+      var style = window.getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return null;
+      return node;
     }
     function closeGenreSheet() {
       var sheet = $('genre-sheet');
       if (sheet) sheet.classList.remove('is-open');
+      var opener = genreOpener;
+      genreOpener = null;
+      var target = opener && opener.closest && opener.closest('.more-menu') ? $('btn-more') : opener;
+      setTimeout(function () {
+        var live = visibleFocus(target) || visibleFocus($('btn-more')) || visibleFocus($('splash-genre'));
+        if (live) live.focus();
+      }, 0);
     }
     if ($('btn-genre')) $('btn-genre').addEventListener('click', openGenreSheet);
     if ($('splash-genre')) $('splash-genre').addEventListener('click', openGenreSheet);
@@ -4916,6 +4961,23 @@ button:focus-visible {
       if (event.target.id === 'modal-backdrop') closeModal(false);
     });
     document.addEventListener('keydown', function (event) {
+      if (event.key === 'Tab') {
+        var openSheet = $('genre-sheet');
+        if (openSheet && openSheet.classList.contains('is-open')) {
+          var items = genreFocusables(openSheet);
+          if (items.length) {
+            var first = items[0];
+            var last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
       if (event.key === 'Escape') {
         var board = $('onboarding');
         if (board && !board.hidden) { finishOnboarding(); return; }

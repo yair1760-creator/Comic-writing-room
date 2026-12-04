@@ -82,7 +82,7 @@ body { background: var(--canvas); color: var(--text); }
   inset-block-start: 0;
   inset-inline-end: 0;
   width: 96px;
-  height: 72px;
+  height: 16px;
   pointer-events: none;
   background: var(--texture);
   border: 0;
@@ -134,6 +134,7 @@ button.btn.is-on { background: var(--accent-soft); border-color: var(--accent); 
   border-radius: calc(var(--radius-card) + 4px);
   box-shadow: var(--shadow-hard);
 }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input[type="text"], textarea, select {
   background: var(--input);
   color: var(--text);
@@ -183,6 +184,8 @@ input[type="text"], textarea, select {
   min-width: 44px;
   min-height: 44px;
   padding: 0;
+  font-size: 20px;
+  line-height: 1;
 }
 .genre-scroll { overflow: auto; padding: 0 16px 16px; flex: 1 1 auto; }
 .genre-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
@@ -212,6 +215,10 @@ input[type="text"], textarea, select {
   .genre-grid { grid-template-columns: 1fr 1fr; }
 }
 .genre-card.is-on { outline: 3px solid var(--focus); outline-offset: 2px; }
+.genre-card.is-on:focus-visible {
+  outline-offset: 6px;
+  box-shadow: 0 0 0 3px var(--canvas);
+}
 .genre-card.is-on::after {
   content: "✓";
   position: absolute;
@@ -258,6 +265,7 @@ input[type="text"], textarea, select {
   -webkit-mask-image: url("empty-moodboard.svg");
   mask-image: url("empty-moodboard.svg");
 }
+.splash { overflow: auto; align-items: safe center; justify-content: safe center; }
 .splash .empty-art { width: 240px; height: 240px; margin: 0 auto 16px; }
 .splash .eyebrow { font-size: 13px; margin-bottom: 16px; color: var(--accent); }
 .splash-title { margin-bottom: 24px; }
@@ -326,12 +334,13 @@ input[type="text"], textarea, select {
 }
 .onboarding-skip {
   align-self: flex-end;
-  background: none;
+  background: var(--canvas);
   border: 0;
+  border-radius: 999px;
   color: var(--accent);
   font: 600 16px/1 var(--font-ui);
   min-height: 44px;
-  padding: 8px 2px;
+  padding: 8px 12px;
   cursor: pointer;
 }
 .onboarding-skip[hidden] { display: none !important; }
