@@ -274,6 +274,21 @@ input[type="text"], textarea, select {
   gap: var(--space-3);
 }
 .splash-actions .btn { width: min(100%, 320px); }
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 12px 24px;
+  font: 600 13px/1.4 var(--font-ui);
+}
+.site-footer a { color: var(--link); }
+.splash .splash-footer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  justify-content: center;
+  padding: 12px;
+}
 .panel.is-active.is-empty { display: flex; flex-direction: column; }
 .panel.is-empty > .title-card { order: 2; }
 .panel.is-empty > #list-script,

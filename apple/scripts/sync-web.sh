@@ -18,6 +18,8 @@ rm -rf "$DEST"
 mkdir -p "$DEST/icons" "$DEST/styles" "$DEST/fonts"
 
 cp "$REPO_ROOT/index.html" "$DEST/index.html"
+cp "$REPO_ROOT/privacy.html" "$DEST/privacy.html"
+cp "$REPO_ROOT/support.html" "$DEST/support.html"
 cp "$REPO_ROOT/manifest.webmanifest" "$DEST/manifest.webmanifest"
 cp "$REPO_ROOT/sw.js" "$DEST/sw.js"
 cp "$REPO_ROOT/icons/"*.png "$DEST/icons/"
