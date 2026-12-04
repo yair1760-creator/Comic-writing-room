@@ -1,0 +1,102 @@
+/* Comic base layer — shared by ALL genre themes. Load after themes.css. Uses tokens only. */
+:root{
+  /* texture recipes (decorative; never place behind text) */
+  --tx-midnight: radial-gradient(circle, rgba(230,213,190,.10) 1px, transparent 1.6px) 0 0/8px 8px;
+  --tx-chill:    radial-gradient(circle, rgba(246,184,196,.45) 1.5px, transparent 2px) 0 0/12px 12px;
+  --tx-horror:   radial-gradient(circle, rgba(200,32,42,.28) 1.4px, transparent 2px) 0 0/9px 9px,
+                 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .1  0 0 0 0 .1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  --tx-action:   radial-gradient(circle, rgba(201,28,28,.55) 2px, transparent 2.6px) 0 0/10px 10px,
+                 radial-gradient(circle, rgba(201,28,28,.55) 2px, transparent 2.6px) 5px 5px/10px 10px;
+  --tx-scifi:    repeating-linear-gradient(0deg, rgba(61,224,240,.07) 0 1px, transparent 1px 3px),
+                 linear-gradient(rgba(61,224,240,.05) 1px, transparent 1px) 0 0/32px 32px,
+                 linear-gradient(90deg, rgba(61,224,240,.05) 1px, transparent 1px) 0 0/32px 32px;
+  --tx-noir:     repeating-linear-gradient(100deg, rgba(255,255,255,.05) 0 2px, transparent 2px 16px),
+                 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .35 0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>");
+}
+
+body{ background:var(--canvas); color:var(--text); }
+.cw-sidebar{ background:var(--sidebar); position:relative; border-inline-end:var(--ink-width) solid var(--ink); }
+.cw-sidebar::before{ content:""; position:absolute; inset:0; background:var(--texture); opacity:.9; pointer-events:none; }
+.cw-sidebar > *{ position:relative; }
+
+/* Headings = comic display; body/editor = NEVER comic font */
+.cw-h, h1.cw, h2.cw{ font-family:var(--font-display); text-transform:var(--display-transform); letter-spacing:var(--display-tracking); font-weight:400; line-height:1.1; color:var(--text); }
+:lang(he) .cw-h, [dir="rtl"] .cw-h{ text-transform:none; letter-spacing:0; font-family:'Karantina','Rubik',var(--font-ui); font-weight:700; }
+.cw-editor, .cw-body{ font-family:var(--font-serif); font-size:18px; line-height:1.65; color:var(--text); background:var(--input); }
+
+/* Panel-frame card */
+.cw-panel{
+  position:relative; background:var(--surface); color:var(--text);
+  border:var(--ink-width) solid var(--ink); border-radius:var(--radius-card);
+  box-shadow:var(--shadow-hard); padding:var(--space-4,16px);
+  transition:transform var(--dur-fast,150ms) var(--ease-standard,ease), box-shadow var(--dur-fast,150ms);
+}
+.cw-panel::after{ /* halftone corner, top-inline-end only; text zones keep solid backgrounds */
+  content:""; position:absolute; inset-block-start:0; inset-inline-end:0; width:96px; height:72px; pointer-events:none;
+  background:var(--texture); border-start-end-radius:inherit; opacity:.8;
+  -webkit-mask-image:linear-gradient(to bottom left,#000,transparent 70%); mask-image:linear-gradient(to bottom left,#000,transparent 70%);
+}
+.cw-panel:hover{ transform:translate(-1px,-1px); }
+.cw-panel[aria-selected="true"]{ outline:2px solid var(--accent); outline-offset:2px; }
+.cw-panel :focus-visible, .cw-btn:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+/* Caption box (labels, helper text, editor hints) */
+.cw-caption{ display:inline-block; background:var(--accent2); color:var(--on-accent2); border:var(--ink-width) solid var(--ink);
+  padding:2px 10px; font:600 13px/1.5 var(--font-ui); transform:rotate(-1deg); }
+[dir="rtl"] .cw-caption{ transform:rotate(1deg); }
+
+/* Speech bubble (Saved toast, tooltips) */
+.cw-bubble{ position:relative; background:var(--raised); color:var(--text); border:var(--ink-width) solid var(--ink);
+  border-radius:calc(var(--radius-card) + 6px); padding:6px 14px; font:600 14px/1.4 var(--font-ui); box-shadow:var(--shadow-hard); }
+.cw-bubble::after{ content:""; position:absolute; inset-block-end:-11px; inset-inline-start:18px; width:14px; height:14px;
+  background:var(--raised); border-inline-end:var(--ink-width) solid var(--ink); border-block-end:var(--ink-width) solid var(--ink);
+  transform:rotate(45deg) skew(8deg,8deg); border-end-end-radius:3px; }
+.cw-bubble.cw-toast{ animation:cw-bubble-in var(--dur-base,220ms) cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes cw-bubble-in{ from{ opacity:0; transform:translateY(8px) scale(.9);} to{ opacity:1; transform:none;} }
+
+/* Buttons */
+.cw-btn{ font:700 15px/1 var(--font-ui); min-height:44px; padding:10px 16px; border:var(--ink-width) solid var(--ink);
+  border-radius:var(--radius-ctl); background:var(--surface); color:var(--text); box-shadow:2px 2px 0 var(--ink-shadow); cursor:pointer; }
+.cw-btn:active{ transform:translate(2px,2px); box-shadow:none; }
+.cw-btn-primary{ background:var(--accent); color:var(--on-accent); }
+.cw-btn:disabled{ opacity:.4; box-shadow:none; }
+
+/* Empty state */
+.cw-empty{ text-align:center; padding:var(--space-10,40px); border:var(--ink-width) dashed var(--ink); border-radius:var(--radius-card); background:var(--surface); }
+.cw-empty .cw-h{ font-size:28px; margin:0 0 8px; }
+
+/* POW pop when a panel is added */
+.cw-panel.is-new{ animation:cw-pow 320ms cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes cw-pow{ 0%{ transform:scale(.92) rotate(-1deg); } 60%{ transform:scale(1.04); } 100%{ transform:none; } }
+.cw-pow-burst{ position:absolute; inset:-14px; pointer-events:none; opacity:0; z-index:2;
+  background:conic-gradient(from 0deg, var(--accent2) 0 10deg, transparent 10deg 30deg, var(--accent2) 30deg 40deg, transparent 40deg 60deg) ; 
+  clip-path:polygon(50% 0,60% 20%,85% 8%,78% 32%,100% 40%,80% 55%,95% 80%,70% 72%,60% 100%,48% 78%,25% 95%,30% 68%,2% 62%,24% 48%,6% 22%,34% 30%); }
+.cw-panel.is-new .cw-pow-burst{ animation:cw-burst 450ms ease-out both; }
+@keyframes cw-burst{ 0%{ opacity:.95; transform:scale(.6);} 100%{ opacity:0; transform:scale(1.25);} }
+
+/* Page-turn between pages */
+.cw-page{ transform-origin:left center; perspective:1200px; }
+[dir="rtl"] .cw-page{ transform-origin:right center; }
+.cw-page.turn-out{ animation:cw-turn-out 220ms var(--ease-exit,ease-in) both; }
+.cw-page.turn-in { animation:cw-turn-in 320ms var(--ease-enter,ease-out) both; }
+@keyframes cw-turn-out{ to{ transform:rotateY(-70deg); opacity:0; } }
+@keyframes cw-turn-in { from{ transform:rotateY(60deg); opacity:0; } to{ transform:none; opacity:1; } }
+[dir="rtl"] .cw-page.turn-out{ animation-name:cw-turn-out-rtl; } [dir="rtl"] .cw-page.turn-in{ animation-name:cw-turn-in-rtl; }
+@keyframes cw-turn-out-rtl{ to{ transform:rotateY(70deg); opacity:0; } }
+@keyframes cw-turn-in-rtl { from{ transform:rotateY(-60deg); opacity:0; } to{ transform:none; opacity:1; } }
+
+/* Reduced motion: no movement, plain fades, no burst */
+@media (prefers-reduced-motion: reduce){
+  .cw-panel.is-new, .cw-bubble.cw-toast{ animation:cw-fade 120ms linear both; }
+  .cw-pow-burst{ display:none; }
+  .cw-page.turn-out, .cw-page.turn-in{ animation:cw-fade 120ms linear both; }
+  .cw-panel:hover, .cw-btn:active{ transform:none; }
+}
+@keyframes cw-fade{ from{ opacity:0;} to{ opacity:1;} }
+/* Settings: [data-effects="off"] hides textures + drips */
+[data-effects="off"] .cw-sidebar::before, [data-effects="off"] .cw-panel::after{ display:none; }
+/* Horror only: decorative drips on top edge (SVG mask), gore level via data-gore="off|mild|full" */
+:root[data-theme="horror"] .cw-panel.is-open::before{ content:""; position:absolute; inset-inline:0; inset-block-start:calc(var(--ink-width)*-1); height:28px; pointer-events:none;
+  background:var(--accent); -webkit-mask:url("drips.svg") top/auto 100% repeat-x; mask:url("drips.svg") top/auto 100% repeat-x; }
+:root[data-theme="horror"][data-gore="off"] .cw-panel.is-open::before{ display:none; }
+:root[data-theme="horror"][data-gore="mild"] .cw-panel.is-open::before{ height:14px; }

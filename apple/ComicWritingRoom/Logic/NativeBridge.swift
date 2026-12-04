@@ -3,6 +3,7 @@ import Foundation
 enum NativeBridgeCommand: Equatable {
     case exportFile(filename: String, text: String, mime: String)
     case importJSON
+    case setLook(genre: String, mode: String)
 }
 
 /// Messages exchanged with the page. The page still builds the JSON.
@@ -15,6 +16,10 @@ enum NativeBridge {
         switch action {
         case "importJson":
             return .importJSON
+        case "setLook":
+            let genre = nonEmpty(dict["genre"] as? String) ?? "midnight"
+            let mode = dict["mode"] as? String == "light" ? "light" : "dark"
+            return .setLook(genre: genre, mode: mode)
         case "exportFile":
             guard let text = dict["text"] as? String else { return nil }
             let mime = nonEmpty(dict["mime"] as? String) ?? "application/octet-stream"

@@ -1,9 +1,24 @@
 /* Comic Writing Room phone shell — caches the empty app only. */
-var CACHE = 'cwr-phone-v1.2.0';
+var CACHE = 'cwr-phone-v1.3.0';
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './styles/fonts.css',
+  './styles/themes.css',
+  './styles/theme-bridge.css',
+  './styles/comic-base.css',
+  './styles/comic-integrate.css',
+  './styles/drips.svg',
+  './fonts/Bangers-Regular.ttf',
+  './fonts/Fredoka-Variable.ttf',
+  './fonts/Creepster-Regular.ttf',
+  './fonts/Orbitron-Variable.ttf',
+  './fonts/SpecialElite-Regular.ttf',
+  './fonts/Karantina-Bold.ttf',
+  './fonts/Rubik-Variable.ttf',
+  './fonts/FrankRuhlLibre-Variable.ttf',
+  './fonts/ComicNeue-Bold.ttf',
   './icons/app-icon.svg',
   './icons/app-icon-tinted.svg',
   './icons/apple-touch-icon.png',

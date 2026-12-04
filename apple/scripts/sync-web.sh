@@ -15,13 +15,16 @@ else
 fi
 
 rm -rf "$DEST"
-mkdir -p "$DEST/icons"
+mkdir -p "$DEST/icons" "$DEST/styles" "$DEST/fonts"
 
 cp "$REPO_ROOT/index.html" "$DEST/index.html"
 cp "$REPO_ROOT/manifest.webmanifest" "$DEST/manifest.webmanifest"
 cp "$REPO_ROOT/sw.js" "$DEST/sw.js"
 cp "$REPO_ROOT/icons/"*.png "$DEST/icons/"
 cp "$REPO_ROOT/icons/"*.svg "$DEST/icons/"
+cp "$REPO_ROOT/styles/"*.css "$DEST/styles/"
+cp "$REPO_ROOT/styles/"*.svg "$DEST/styles/"
+cp "$REPO_ROOT/fonts/"* "$DEST/fonts/"
 
 test -s "$DEST/index.html"
 grep -q "comic-writing-room-v1" "$DEST/index.html"

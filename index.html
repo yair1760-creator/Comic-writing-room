@@ -1565,11 +1565,22 @@ button:focus-visible {
 }
 
 </style>
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/themes.css">
+  <link rel="stylesheet" href="styles/theme-bridge.css">
+  <link rel="stylesheet" href="styles/comic-base.css">
+  <link rel="stylesheet" href="styles/comic-integrate.css">
   <script>
     (function () {
       try {
         var s = JSON.parse(localStorage.getItem('comic-writing-room-v1') || 'null');
-        if (s && s.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        if (s) {
+          var genres = { midnight: 1, chill: 1, horror: 1, action: 1, scifi: 1, noir: 1 };
+          document.documentElement.setAttribute('data-theme', genres[s.genre] ? s.genre : 'midnight');
+          document.documentElement.setAttribute('data-mode', s.theme === 'light' ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-effects', s.effects === 'off' || s.effects === 'full' ? s.effects : 'subtle');
+          document.documentElement.setAttribute('data-gore', s.gore === 'off' || s.gore === 'full' ? s.gore : 'mild');
+        }
       } catch (e) {}
     })();
   </script>
@@ -1581,6 +1592,7 @@ button:focus-visible {
       <p class="eyebrow">Comic Writing Room</p>
       <h1 class="splash-title" id="splash-title">Your Story</h1>
       <div class="splash-rule"></div>
+      <button type="button" class="btn" id="splash-genre">Choose a look</button>
       <button type="button" class="btn btn-accent" id="splash-continue">Continue where you left off</button>
     </div>
   </div>
@@ -1626,6 +1638,7 @@ button:focus-visible {
               <button type="button" class="btn" id="btn-export-text" title="Export a readable copy">Export text</button>
               <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
               <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
+              <button type="button" class="btn" id="btn-genre">Genre</button>
               <button type="button" class="btn" id="theme-toggle">Light</button>
             </div>
           </div>
@@ -1814,6 +1827,20 @@ button:focus-visible {
     </div>
   </div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="genre-sheet" id="genre-sheet" role="dialog" aria-modal="true" aria-labelledby="genre-title">
+    <div class="genre-box">
+      <h2 id="genre-title">Look</h2>
+      <p>Pick a look for this writing room. It changes decoration only.</p>
+      <div class="genre-grid" id="genre-choices"></div>
+      <p class="genre-note" id="genre-note" hidden>Horror theme is only a look. It changes decoration, not your writing.</p>
+      <div class="genre-row">
+        <label id="gore-row">Gore <select id="gore-level"><option value="off">Off</option><option value="mild">Mild</option><option value="full">Full</option></select></label>
+        <label>Effects <select id="effects-level"><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>
+      </div>
+      <p class="genre-note">Fonts: Bangers, Fredoka, Creepster, Orbitron, Special Elite, Karantina, Rubik, Frank Ruhl Libre, Comic Neue. Their OFL or Apache licenses are in the fonts folder.</p>
+      <button type="button" class="btn btn-accent" id="genre-done">Done</button>
+    </div>
+  </div>
   <div class="modal" id="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-box">
@@ -1995,6 +2022,9 @@ button:focus-visible {
     return {
       version: 1,
       theme: 'dark',
+      genre: 'midnight',
+      gore: 'mild',
+      effects: 'subtle',
       activeSection: 'titlePitch',
       selected: {
         characters: null,
@@ -2271,16 +2301,53 @@ button:focus-visible {
     updateProgressUI();
   }
 
+  var GENRES = [
+    { id: 'midnight', name: 'Midnight Ink', mood: 'Quiet night studio' },
+    { id: 'chill', name: 'Chill', mood: 'Soft and peaceful' },
+    { id: 'horror', name: 'Horror', mood: 'Dark decoration only' },
+    { id: 'action', name: 'Action', mood: 'Bold and loud' },
+    { id: 'scifi', name: 'Sci-fi', mood: 'Cool and precise' },
+    { id: 'noir', name: 'Noir', mood: 'Smoky and amber' }
+  ];
+
+  function knownGenre(value) {
+    for (var i = 0; i < GENRES.length; i++) if (GENRES[i].id === value) return value;
+    return 'midnight';
+  }
+
   function applyTheme() {
-    if (state.theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      $('theme-toggle').textContent = 'Dark';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      $('theme-toggle').textContent = 'Light';
-    }
+    var genre = knownGenre(state.genre);
+    var mode = state.theme === 'light' ? 'light' : 'dark';
+    var effects = state.effects === 'off' || state.effects === 'full' ? state.effects : 'subtle';
+    var gore = state.gore === 'off' || state.gore === 'full' ? state.gore : 'mild';
+    state.genre = genre;
+    state.effects = effects;
+    state.gore = gore;
+    var root = document.documentElement;
+    root.setAttribute('data-theme', genre);
+    root.setAttribute('data-mode', mode);
+    root.setAttribute('data-effects', effects);
+    root.setAttribute('data-gore', gore);
+    var toggle = $('theme-toggle');
+    if (toggle) toggle.textContent = mode === 'light' ? 'Dark' : 'Light';
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', state.theme === 'light' ? '#F4EBDB' : '#0E0A0B');
+    if (themeMeta) {
+      var probe = getComputedStyle(root).getPropertyValue('--canvas').trim();
+      themeMeta.setAttribute('content', probe || (mode === 'light' ? '#F4EBDB' : '#0E0A0B'));
+    }
+    var host = nativeHost();
+    if (host) {
+      try { host.postMessage({ action: 'setLook', genre: genre, mode: mode }); } catch (err) {}
+    }
+    var note = $('genre-note');
+    var goreRow = $('gore-row');
+    if (note) note.hidden = genre !== 'horror';
+    if (goreRow) goreRow.hidden = genre !== 'horror';
+    if ($('gore-level')) $('gore-level').value = gore;
+    if ($('effects-level')) $('effects-level').value = effects;
+    document.querySelectorAll('.genre-card').forEach(function (card) {
+      card.classList.toggle('is-on', card.getAttribute('data-genre') === genre);
+    });
   }
 
   function setSavedLabel(saving) {
@@ -2447,6 +2514,9 @@ button:focus-visible {
     var next = emptyState();
     if (!raw || typeof raw !== 'object') return next;
     if (raw.theme === 'light' || raw.theme === 'dark') next.theme = raw.theme;
+    next.genre = knownGenre(raw.genre);
+    next.gore = raw.gore === 'off' || raw.gore === 'mild' || raw.gore === 'full' ? raw.gore : 'mild';
+    next.effects = raw.effects === 'off' || raw.effects === 'subtle' || raw.effects === 'full' ? raw.effects : 'subtle';
     if (typeof raw.activeSection === 'string' && sectionById(raw.activeSection)) {
       next.activeSection = raw.activeSection;
     }
@@ -4636,6 +4706,48 @@ button:focus-visible {
       applyTheme();
       persist(true);
     });
+    var genreChoices = $('genre-choices');
+    if (genreChoices) {
+      GENRES.forEach(function (genre) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'genre-card';
+        button.setAttribute('data-genre', genre.id);
+        button.innerHTML = '<span></span><small></small>';
+        button.querySelector('span').textContent = genre.name;
+        button.querySelector('small').textContent = genre.mood;
+        button.addEventListener('click', function () {
+          state.genre = genre.id;
+          applyTheme();
+          persist(true);
+        });
+        genreChoices.appendChild(button);
+      });
+      applyTheme();
+    }
+    function openGenreSheet() {
+      var sheet = $('genre-sheet');
+      if (!sheet) return;
+      applyTheme();
+      sheet.classList.add('is-open');
+    }
+    function closeGenreSheet() {
+      var sheet = $('genre-sheet');
+      if (sheet) sheet.classList.remove('is-open');
+    }
+    if ($('btn-genre')) $('btn-genre').addEventListener('click', openGenreSheet);
+    if ($('splash-genre')) $('splash-genre').addEventListener('click', openGenreSheet);
+    if ($('genre-done')) $('genre-done').addEventListener('click', closeGenreSheet);
+    if ($('gore-level')) $('gore-level').addEventListener('change', function (event) {
+      state.gore = event.target.value;
+      applyTheme();
+      persist(true);
+    });
+    if ($('effects-level')) $('effects-level').addEventListener('change', function (event) {
+      state.effects = event.target.value;
+      applyTheme();
+      persist(true);
+    });
     $('btn-export-json').addEventListener('click', exportJson);
     $('btn-export-text').addEventListener('click', exportMarkdown);
     $('btn-import').addEventListener('click', function () {
@@ -4828,6 +4940,12 @@ button:focus-visible {
       var name = filename ? String(filename) : 'comic-writing-room.json';
       var file = new File([text], name, { type: 'application/json' });
       importJsonFile(file);
+    },
+    setLook: function (genre, mode, gore) {
+      state.genre = knownGenre(genre);
+      if (mode === 'light' || mode === 'dark') state.theme = mode;
+      if (gore === 'off' || gore === 'mild' || gore === 'full') state.gore = gore;
+      applyTheme();
     }
   };
 

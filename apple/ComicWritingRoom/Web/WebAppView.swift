@@ -7,7 +7,32 @@ import UIKit
 import AppKit
 #endif
 
-/// Dark room color from the website (`#0a0707`). No words are drawn here.
+/// Chrome follows the writing room's genre. Missing or unknown genre stays Midnight Ink.
+final class ShellChrome: ObservableObject {
+    static let shared = ShellChrome()
+    @Published var genre: CWRGenre = .midnight
+    @Published var scheme: ColorScheme = .dark
+
+    var palette: CWRPalette { genre.palette(scheme) }
+
+    func apply(genre raw: String, mode: String, webView: WKWebView?) {
+        let next = CWRGenre(rawValue: raw) ?? .midnight
+        let nextScheme: ColorScheme = mode == "light" ? .light : .dark
+        genre = next
+        scheme = nextScheme
+        let color = next.palette(nextScheme).canvas
+        #if os(iOS)
+        let platform = UIColor(color)
+        webView?.backgroundColor = platform
+        webView?.scrollView.backgroundColor = platform
+        #else
+        let platform = NSColor(color)
+        #endif
+        webView?.underPageBackgroundColor = platform
+    }
+}
+
+/// Dark room color from the website (`#0E0A0B`). No words are drawn here.
 enum AppChrome {
     static let red: CGFloat = 14.0 / 255.0
     static let green: CGFloat = 10.0 / 255.0
@@ -26,10 +51,11 @@ enum AppChrome {
 
 struct WebAppView: View {
     @State private var loadError: String?
+    @ObservedObject private var chrome = ShellChrome.shared
 
     var body: some View {
         ZStack {
-            Color(red: AppChrome.red, green: AppChrome.green, blue: AppChrome.blue)
+            chrome.palette.canvas
             WebViewRepresentable(loadError: $loadError)
             if let loadError {
                 Text(loadError)
@@ -40,7 +66,8 @@ struct WebAppView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .tint(Color.CWR.accent)
+        .cwrGenre(chrome.genre)
+        .preferredColorScheme(chrome.scheme)
         .ignoresSafeArea()
     }
 }
@@ -105,7 +132,9 @@ enum WebViewFactory {
         webView.navigationDelegate = session
         webView.uiDelegate = session
         webView.allowsBackForwardNavigationGestures = false
+        #if os(iOS)
         webView.isOpaque = false
+        #endif
         webView.underPageBackgroundColor = AppChrome.backgroundColor
         #if DEBUG
         webView.isInspectable = true
@@ -155,6 +184,8 @@ final class WebSession: NSObject, WKScriptMessageHandler, WKNavigationDelegate, 
                 self.exportFile(filename: filename, text: text)
             case .importJSON:
                 self.importJSON()
+            case .setLook(let genre, let mode):
+                ShellChrome.shared.apply(genre: genre, mode: mode, webView: self.webView)
             }
         }
     }

@@ -1,0 +1,159 @@
+/* Apply the comic layer to the existing writing room. */
+body { background: var(--canvas); color: var(--text); }
+.sidebar {
+  background: var(--sidebar);
+  border-inline-end: var(--ink-width) solid var(--ink);
+  position: relative;
+}
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--texture);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.sidebar > * { position: relative; }
+.header, .focus-bar {
+  background: var(--sidebar);
+  border-bottom: var(--ink-width) solid var(--ink);
+}
+.title-card h2,
+.page-head h3,
+.splash-title,
+.panel-card-head h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-transform);
+  color: var(--text);
+}
+:lang(he) .title-card h2,
+:lang(he) .page-head h3,
+:lang(he) .splash-title,
+[dir="rtl"] .title-card h2,
+[dir="rtl"] .page-head h3 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: "Karantina", "Rubik", var(--font-ui);
+  font-weight: 700;
+}
+.title-card .prompt, .title-card .eyebrow { color: var(--muted); text-transform: none; letter-spacing: 0; font-family: var(--font-serif); }
+.panel-card,
+.page-block,
+.entry-fields,
+.dossier,
+.bestiary,
+.modal-box {
+  background: var(--surface);
+  border: var(--ink-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+}
+.panel-card::before,
+.page-block::before {
+  content: "";
+  position: absolute;
+  inset: auto;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 96px;
+  height: 72px;
+  pointer-events: none;
+  background: var(--texture);
+  border: 0;
+  opacity: 0.8;
+  -webkit-mask-image: linear-gradient(to bottom left, #000, transparent 70%);
+  mask-image: linear-gradient(to bottom left, #000, transparent 70%);
+}
+:root[data-theme="horror"] .panel-card,
+:root[data-theme="horror"] .page-block { position: relative; }
+:root[data-theme="horror"] .panel-card::after,
+:root[data-theme="horror"] .page-block::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--ink-width) * -1);
+  height: 28px;
+  pointer-events: none;
+  background: var(--accent);
+  -webkit-mask: url("drips.svg") top / auto 100% repeat-x;
+  mask: url("drips.svg") top / auto 100% repeat-x;
+}
+:root[data-theme="horror"][data-gore="off"] .panel-card::after,
+:root[data-theme="horror"][data-gore="off"] .page-block::after { display: none; }
+:root[data-theme="horror"][data-gore="mild"] .panel-card::after,
+:root[data-theme="horror"][data-gore="mild"] .page-block::after { height: 14px; }
+[data-effects="off"] .sidebar::before,
+[data-effects="off"] .panel-card::before,
+[data-effects="off"] .page-block::before,
+[data-effects="off"] .panel-card::after,
+[data-effects="off"] .page-block::after { display: none; }
+button.btn {
+  border: var(--ink-width) solid var(--ink);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 2px 2px 0 var(--ink-shadow);
+}
+button.btn:active { transform: translate(2px, 2px); box-shadow: none; }
+button.btn-accent { background: var(--accent); color: var(--on-accent); }
+button.btn.is-on { background: var(--accent-soft); border-color: var(--accent); }
+.sidebar button[aria-current="page"] {
+  background: var(--accent-soft);
+  border-inline-start: 3px solid var(--accent);
+  color: var(--text);
+}
+.save-pill, .toast {
+  background: var(--raised);
+  color: var(--text);
+  border: var(--ink-width) solid var(--ink);
+  border-radius: calc(var(--radius-card) + 4px);
+  box-shadow: var(--shadow-hard);
+}
+input[type="text"], textarea, select {
+  background: var(--input);
+  color: var(--text);
+  border: var(--ink-width) solid var(--ink);
+  font-family: var(--font-serif);
+}
+.genre-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.genre-sheet.is-open { display: flex; }
+.genre-box {
+  width: min(640px, 100%);
+  max-height: min(90vh, 720px);
+  overflow: auto;
+  background: var(--raised);
+  color: var(--text);
+  border: var(--ink-width) solid var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-hard);
+  padding: 20px;
+}
+.genre-box h2 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 28px; }
+.genre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 12px 0; }
+.genre-card {
+  text-align: start;
+  min-height: 44px;
+  padding: 12px;
+  border: var(--ink-width) solid var(--ink);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font: 600 15px/1.3 var(--font-ui);
+}
+.genre-card.is-on { outline: 2px solid var(--accent); outline-offset: 2px; }
+.genre-card small { display: block; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.genre-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 8px 0 14px; }
+.genre-row label { font: 600 13px/1.4 var(--font-ui); color: var(--text2); }
+.genre-note { color: var(--text2); font-size: 14px; }
