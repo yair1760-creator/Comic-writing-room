@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0707">
+  <meta name="theme-color" content="#0E0A0B">
   <meta name="color-scheme" content="dark light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,66 +14,33 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
   <title>Comic Writing Room</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0707'/%3E%3Cpath d='M18.2 7.2a7.6 7.6 0 1 0 0 16.1 6.4 6.4 0 1 1 0-16.1z' fill='%23e6d5be'/%3E%3C/svg%3E">
+  <link rel="icon" href="icons/AppIcon.svg" type="image/svg+xml">
   <style>
 :root {
-  --bg: #0a0707;
-  --bg-deep: #060404;
-  --bg-side: #100b0b;
-  --bg-header: #110c0c;
-  --surface: #161010;
-  --surface-2: #1c1414;
-  --input: #1a1212;
-  --text: #f0e6d8;
-  --text-soft: #d4c8b8;
-  --muted: #8d7f74;
-  --border: #2a1c1c;
-  --border-strong: #4a2a24;
-  --blood: #9c1c1c;
-  --blood-hot: #c42a22;
-  --ember: #e0622c;
-  --ember-soft: rgba(224, 98, 44, 0.16);
-  --moon: #e6d5be;
-  --moon-dim: #b9a894;
-  --focus-ring: #e0622c;
-  --danger: #e07a70;
-  --danger-bg: #3a1a18;
-  --saved: #c4a06a;
-  --good: #93c49b;
-  --vignette: rgba(0, 0, 0, 0.62);
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --font-ui: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Palatino, Georgia, "Noto Serif Hebrew", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --display: var(--font-serif);
+  --ui: var(--font-ui);
+  --body: var(--font-ui);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+  --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
   --radius: 12px;
-  --display: Palatino, "Palatino Linotype", "Book Antiqua", "Times New Roman", Georgia, serif;
-  --ui: "Segoe UI", "Franklin Gothic Medium", "Arial Narrow", system-ui, sans-serif;
-  --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --radius-pill:999px;
+  --sidebar-w:248px; --editor-max:680px; --touch-min:44px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.40);
+  --shadow-2:0 6px 16px rgba(0,0,0,.45);
+  --shadow-3:0 18px 40px rgba(0,0,0,.55);
+  --shadow: var(--shadow-2);
+  --warning: #D2B27A;
+  --on-danger: #FFFFFF;
+  --vignette: transparent;
 }
-
-[data-theme="light"] {
-  --bg: #efe4cf;
-  --bg-deep: #e6d6bb;
-  --bg-side: #e7d7be;
-  --bg-header: #eadcc4;
-  --surface: #f7ecda;
-  --surface-2: #fff6e6;
-  --input: #fffaf0;
-  --text: #1a120f;
-  --text-soft: #3a2c26;
-  --muted: #6d5b50;
-  --border: #d2bea2;
-  --border-strong: #b78d6a;
-  --blood: #8b1515;
-  --blood-hot: #b11c16;
-  --ember: #a33b12;
-  --ember-soft: rgba(163, 59, 18, 0.12);
-  --moon: #3a2c26;
-  --moon-dim: #6a584c;
-  --focus-ring: #a33b12;
-  --danger: #9b1d16;
-  --danger-bg: #f0d4c8;
-  --saved: #7a5a28;
-  --good: #2f6f45;
-  --vignette: rgba(80, 40, 20, 0.18);
-  --shadow: 0 18px 50px rgba(60, 30, 10, 0.16);
+[data-mode="light"] {
+  --warning: #6F5020;
+  --shadow-1:0 1px 2px rgba(60,30,10,.10);
+  --shadow-2:0 6px 16px rgba(60,30,10,.12);
+  --shadow-3:0 18px 40px rgba(60,30,10,.16);
 }
 
 * { box-sizing: border-box; }
@@ -84,10 +51,7 @@ html, body {
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 50% -10%, #2a1210 0%, transparent 52%),
-    radial-gradient(ellipse at 100% 100%, #1a0a0c 0%, transparent 46%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--body);
   font-size: 16px;
@@ -116,7 +80,7 @@ body::after {
   mix-blend-mode: overlay;
 }
 
-[data-theme="light"] body::after { opacity: 0.09; mix-blend-mode: multiply; }
+[data-mode="light"] body::after { opacity: 0.09; mix-blend-mode: multiply; }
 
 .app {
   display: flex;
@@ -193,7 +157,7 @@ body::after {
   font-family: var(--ui);
 }
 
-#saved-indicator { color: var(--saved); font-weight: 700; min-width: 4.8rem; }
+#saved-indicator { color: var(--saved); font-weight: 700; min-width: 0; justify-content: center; }
 #saved-indicator.is-saving { color: var(--muted); font-weight: 500; }
 
 .goal {
@@ -242,7 +206,7 @@ body::after {
   width: 248px;
   flex: 0 0 248px;
   background: linear-gradient(180deg, var(--bg-side), var(--bg-deep));
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   overflow-y: auto;
   padding: 12px 8px 24px;
 }
@@ -291,7 +255,7 @@ body::after {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  margin-left: auto;
+  margin-inline-start: auto;
   background: transparent;
   box-shadow: none;
   flex: 0 0 6px;
@@ -337,7 +301,6 @@ body::after {
 .title-card .eyebrow {
   margin: 0 0 6px;
   font-family: var(--ui);
-  font-size: 0.68rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ember);
@@ -381,7 +344,6 @@ body::after {
 .field span,
 .field-label {
   font-family: var(--ui);
-  font-size: 0.7rem;
   font-weight: 650;
   letter-spacing: 0.14em;
   color: var(--muted);
@@ -527,10 +489,10 @@ button.btn.is-on {
   background: transparent;
   border: 0;
   color: var(--muted);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: 8px;
+  padding: 8px;
   font-family: var(--ui);
-  font-size: 0.72rem;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -567,17 +529,17 @@ button.btn.is-on {
 
 .stamp {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
   font-family: var(--ui);
-  font-size: 0.64rem;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--blood-hot);
   border: 1px solid var(--blood);
-  padding: 3px 7px;
-  border-radius: 2px;
-  opacity: 0.75;
+  padding: 4px 8px;
+  border-radius: 4px;
+  opacity: 1;
   transform: rotate(8deg);
   pointer-events: none;
 }
@@ -613,15 +575,15 @@ button.btn.is-on {
 .page-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 
 .page-head h3 {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 22px;
   flex: 0 0 auto;
   color: var(--moon);
 }
@@ -633,7 +595,7 @@ button.btn.is-on {
   background:
     linear-gradient(180deg, var(--surface-2), var(--input));
   border-radius: 4px;
-  padding: 12px 12px 6px;
+  padding: 12px 12px 8px;
   margin: 0 0 16px;
   box-shadow: 0 8px 0 -2px var(--bg-deep), 0 0 0 1px var(--border);
   position: relative;
@@ -643,7 +605,7 @@ button.btn.is-on {
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(224, 98, 44, 0.18);
+  border: 1px solid var(--accent);
   pointer-events: none;
 }
 
@@ -657,7 +619,6 @@ button.btn.is-on {
 
 .panel-card-head h4 {
   margin: 0;
-  font-size: 0.72rem;
   color: var(--ember);
   font-family: var(--ui);
   font-weight: 700;
@@ -732,7 +693,8 @@ button.btn.is-on {
 
 .toasts {
   position: fixed;
-  right: 20px;
+  inset-inline-end: 20px;
+  inset-inline-start: auto;
   bottom: 20px;
   z-index: 40;
   display: flex;
@@ -843,7 +805,7 @@ html.is-focus {
   .main { padding: 18px 14px 64px; }
   textarea { min-height: 10rem; }
   .title-card h2 { font-size: 1.6rem; }
-  .toasts { right: 10px; left: 10px; bottom: 10px; }
+  .toasts { inset-inline-end: 10px; inset-inline-start: 10px; bottom: 10px; }
   .toast { max-width: none; }
 }
 
@@ -872,15 +834,15 @@ html.is-focus {
 .splash.is-hidden { display: none; }
 .splash-inner { position: relative; z-index: 1; max-width: 42rem; }
 .splash .eyebrow {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-family: var(--ui);
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  font-size: 0.72rem;
+  font-size: 13px;
   color: var(--ember);
 }
 .splash-title {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   font-family: var(--display);
   font-size: clamp(2.4rem, 7vw, 4.6rem);
   font-weight: 600;
@@ -891,7 +853,7 @@ html.is-focus {
 .splash-rule {
   width: 120px;
   height: 2px;
-  margin: 0 auto 28px;
+  margin: 0 auto 24px;
   background: linear-gradient(90deg, transparent, var(--ember), transparent);
 }
 .splash .btn-accent { padding: 12px 22px; font-size: 0.85rem; }
@@ -899,7 +861,7 @@ html.is-focus {
 .popover {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 25;
   min-width: 240px;
   background: var(--surface);
@@ -961,7 +923,7 @@ html.is-focus {
 .mention-menu .kind {
   display: block;
   font-family: var(--ui);
-  font-size: 0.65rem;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -997,19 +959,18 @@ html.is-focus {
   padding: 8px 12px 16px;
   align-items: flex-start;
 }
-.cork-cards.is-over { outline: 2px dashed rgba(224, 98, 44, 0.6); outline-offset: -4px; }
+.cork-cards.is-over { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .index-card {
   width: 200px;
   min-height: 150px;
-  background: linear-gradient(180deg, #f4ead4, #e8d7b8);
-  color: #2a1c12;
-  border-radius: 2px;
-  padding: 18px 12px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 16px 12px 12px;
   position: relative;
   box-shadow: 2px 3px 0 rgba(0,0,0,0.25), 0 8px 16px rgba(0,0,0,0.2);
   cursor: grab;
 }
-[data-theme="light"] .index-card { background: linear-gradient(180deg, #fff8ea, #f0e0c4); }
 .index-card:active { cursor: grabbing; }
 .index-card .pin {
   position: absolute;
@@ -1019,7 +980,7 @@ html.is-focus {
   height: 12px;
   margin-left: -6px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f0c8c8, #8a1515 55%, #4a0a0a);
+  background: var(--accent);
   box-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 .index-card input,
@@ -1027,21 +988,21 @@ html.is-focus {
   background: transparent;
   border: 0;
   border-radius: 0;
-  color: #2a1c12;
+  color: var(--text);
   padding: 2px 0;
   font-family: var(--display);
 }
 .index-card input { font-weight: 650; font-size: 1.02rem; }
 .index-card textarea { min-height: 4.2rem; font-size: 0.9rem; line-height: 1.4; }
 .index-card input:focus,
-.index-card textarea:focus { outline: none; box-shadow: none; border-bottom: 1px solid #8a1515; }
+.index-card textarea:focus { outline: none; box-shadow: none; border-bottom: 1px solid var(--accent); }
 .index-card .card-actions { display: flex; justify-content: flex-end; gap: 4px; }
 .index-card .card-actions button {
   background: transparent;
   border: 0;
-  color: #6a4a32;
+  color: var(--ink);
   font-family: var(--ui);
-  font-size: 0.68rem;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1163,13 +1124,13 @@ html, body {
 .index-card .card-handle {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 44px;
   height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6a4a32;
+  color: var(--ink);
   touch-action: none;
   cursor: grab;
   z-index: 1;
@@ -1178,7 +1139,7 @@ html, body {
   content: "";
   width: 16px;
   height: 10px;
-  background: repeating-linear-gradient(to bottom, #6a4a32 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px);
   opacity: 0.7;
   pointer-events: none;
 }
@@ -1189,25 +1150,33 @@ html, body {
   cursor: grabbing;
 }
 .index-card.is-drop-target {
-  outline: 2px solid #e0622c;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 button, .btn, a.btn { touch-action: manipulation; }
 
+@media (pointer: coarse), (max-width: 899px) {
+  .btn, button.btn, .entry-actions button, .card-actions button, .index-card .card-actions button {
+    min-height: 44px;
+  }
+  .entry-actions button, .card-actions button, .index-card .card-actions button {
+    min-width: 44px;
+  }
+}
 @media (max-width: 800px) {
   .header, .focus-bar {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
     padding-left: max(12px, var(--safe-left));
     padding-right: max(12px, var(--safe-right));
   }
   .btn {
     min-height: 44px;
-    padding: 10px 14px;
+    padding: 12px;
   }
   .sidebar button {
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 12px;
   }
   .entry-actions button,
   .card-actions button,
@@ -1243,79 +1212,460 @@ button, .btn, a.btn { touch-action: manipulation; }
 @media (max-width: 480px) {
   .index-card { width: 100%; min-width: 0; }
   .splash-title { font-size: 1.8rem; }
-  .header-actions { width: 100%; }
+}
+
+/* Midnight Ink. Later rules calm the original room without removing its tools. */
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+body::before,
+body::after { display: none; }
+html.is-ambience body::before,
+html.is-ambience body::after { display: block; }
+html.is-ambience { --vignette: rgba(0, 0, 0, 0.45); }
+
+.header {
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 16px;
+  gap: 0;
+}
+.header::after { display: none; }
+.header-top {
+  min-height: 52px;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.brand { flex: 1; min-width: 0; gap: 10px; }
+.brand h1 {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+.toolbar-end { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--success);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.save-pill.is-saving { color: var(--warning); font-weight: 500; }
+.save-pill.is-failed { color: var(--danger); }
+.status {
+  min-height: 36px;
+  padding: 0 0 8px;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--font-ui);
+}
+#goal-fill { background: var(--accent); transition: width 320ms cubic-bezier(.2,0,0,1); }
+.goal-bar { background: var(--bg-input); border-color: var(--border-strong); }
+
+button.btn,
+.entry-actions button,
+.field span,
+.field-label,
+.status,
+.title-card .eyebrow,
+.stamp,
+.mention-menu .kind,
+.panel-card-head h4,
+.splash .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+button.btn {
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+button.btn:hover { background: var(--bg-raised); border-color: var(--border-strong); color: var(--text-primary); }
+button.btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+button.btn-accent:hover { filter: brightness(1.06); color: var(--on-accent); }
+button.btn-icon {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button.btn.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.more-wrap { position: relative; }
+.more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 30;
+  min-width: 240px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
+}
+.more-menu.is-open { display: flex; }
+.more-menu > .btn,
+.more-menu .popover-wrap > .btn {
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  border-color: transparent;
+}
+.more-menu .popover {
+  position: static;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.sidebar {
+  width: var(--sidebar-w);
+  flex-basis: var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-inline-end: 1px solid var(--border-subtle);
+}
+.sidebar button {
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 400;
+}
+.sidebar button:hover { background: var(--accent-soft); color: var(--text-primary); }
+.sidebar button[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+  border-inline-start: 3px solid var(--accent);
+}
+.sidebar .nav-icon { width: 18px; height: 18px; }
+.done-dot.is-on { background: var(--accent); box-shadow: none; }
+.nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(0, 0, 0, 0.45);
+}
+.main { padding: 32px 32px 80px; }
+.panel { max-width: var(--editor-max); }
+.title-card { border-bottom-color: var(--border-subtle); }
+.title-card::after { display: none; }
+.title-card .eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.title-card h2 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+.title-card .prompt {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--text-muted);
+}
+.field span, .field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+input[type="text"],
+textarea,
+select {
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 30px;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-color: var(--focus);
+  box-shadow: none;
+}
+.page-block, .entry-fields, .dossier, .bestiary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-1);
+}
+.dossier, .bestiary { background: var(--bg-surface); }
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-1);
+}
+.panel-card::before {
+  content: "";
+  inset: auto;
+  top: 0;
+  inset-inline-end: 0;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: linear-gradient(to bottom left, var(--accent) 50%, transparent 50%);
+}
+.panel-card-head h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.splash {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.splash-title {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
+  text-shadow: none;
+  color: var(--text-primary);
+}
+.splash-rule { background: var(--accent); }
+.focus-bar {
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.focus-bar .brand-mini { letter-spacing: 0; color: var(--text-secondary); font-family: var(--font-ui); }
+.modal-box { background: var(--bg-raised); border-radius: 22px; box-shadow: var(--shadow-3); }
+.popover, .mention-menu { background: var(--bg-raised); border-color: var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-2); }
+
+@media (max-width: 899px) {
+  .header, .focus-bar { padding-left: 12px; padding-right: 12px; }
+  .brand-mark { display: none; }
+  .header-top { flex-wrap: wrap; gap: 8px; }
+  .brand { flex: 1 1 auto; min-width: 8rem; }
+  .brand h1 { white-space: normal; overflow: visible; text-overflow: unset; }
+  .toolbar-end { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .toolbar-end .btn, .save-pill { padding-inline: 12px; }
+  .main { padding: 16px 16px 80px; }
+  .body { flex-direction: column; }
+  .sidebar {
+    position: fixed;
+    z-index: 40;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    width: min(320px, 88vw);
+    height: 100%;
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--border-subtle);
+    border-right: 0;
+    border-bottom: 0;
+    padding: 16px 8px 24px;
+    transform: translateX(-105%);
+    transition: transform 220ms cubic-bezier(.2,0,0,1);
+    background: var(--bg-sidebar);
+    box-shadow: var(--shadow-3);
+  }
+  .sidebar button { width: 100%; min-height: 44px; white-space: normal; margin: 0 0 2px; }
+  .sidebar button[aria-current="page"] { box-shadow: none; }
+  html.is-nav-open .sidebar { transform: none; }
+  html.is-nav-open .nav-backdrop { display: block; }
+  button.btn { min-height: 44px; }
+}
+@media (min-width: 900px) {
+  html.is-nav-collapsed .sidebar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
 }
 
 </style>
+  <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/themes.css">
+  <link rel="stylesheet" href="styles/theme-bridge.css">
+  <link rel="stylesheet" href="styles/comic-base.css">
+  <link rel="stylesheet" href="styles/comic-integrate.css">
   <script>
     (function () {
       try {
+        if (localStorage.getItem('comic-writing-room-lang') === 'he') {
+          document.documentElement.lang = 'he';
+          document.documentElement.dir = 'rtl';
+        }
         var s = JSON.parse(localStorage.getItem('comic-writing-room-v1') || 'null');
-        if (s && s.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        if (s) {
+          var genres = { midnight: 1, chill: 1, horror: 1, action: 1, scifi: 1, noir: 1 };
+          document.documentElement.setAttribute('data-theme', genres[s.genre] ? s.genre : 'midnight');
+          document.documentElement.setAttribute('data-mode', s.theme === 'light' ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-effects', s.effects === 'off' || s.effects === 'full' ? s.effects : 'subtle');
+          document.documentElement.setAttribute('data-gore', s.gore === 'off' || s.gore === 'full' ? s.gore : 'mild');
+        }
       } catch (e) {}
     })();
   </script>
 </head>
 <body>
 
+  <div class="onboarding" id="onboarding" hidden>
+    <div class="onboarding-frame">
+      <button type="button" class="onboarding-skip" id="onboarding-skip">Skip</button>
+      <section class="onboarding-screen" data-step="0">
+        <img src="icons/onboarding-1-write-your-comic-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Write it like a comic.</h2>
+          <p>Pages, panels and captions, laid out the way comics are made.</p>
+        </div>
+      </section>
+      <section class="onboarding-screen" data-step="1" hidden>
+        <img src="icons/onboarding-2-pick-a-genre-look-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Pick a look for every genre.</h2>
+          <p>Chill, horror, action, sci-fi or noir. Switch anytime.</p>
+        </div>
+      </section>
+      <section class="onboarding-screen" data-step="2" hidden>
+        <img src="icons/onboarding-3-stays-on-your-device-1024.png" alt="">
+        <div class="onboarding-copy">
+          <h2>Your work stays on your device.</h2>
+          <p>Saved right here. Export a backup file and import it anywhere.</p>
+        </div>
+      </section>
+      <div class="onboarding-dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></div>
+      <button type="button" class="btn btn-accent" id="onboarding-next">Continue</button>
+    </div>
+  </div>
   <div class="splash" id="splash">
     <div class="splash-inner">
-      <p class="eyebrow">Comic Writing Room</p>
+      <div class="empty-art empty-art-comics" id="splash-empty" hidden aria-hidden="true"></div>
+      <p class="eyebrow" dir="auto">Comic Writing Room</p>
       <h1 class="splash-title" id="splash-title">Your Story</h1>
       <div class="splash-rule"></div>
-      <button type="button" class="btn btn-accent" id="splash-continue">Continue where you left off</button>
+      <div class="splash-actions">
+        <button type="button" class="btn btn-accent" id="splash-continue">Continue where you left off</button>
+        <button type="button" class="btn" id="splash-genre">Choose a look</button>
+      </div>
     </div>
   </div>
   <div class="mention-menu" id="mention-menu"></div>
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="nav-backdrop" id="nav-backdrop"></div>
   <div class="app">
         <header class="header header-full">
       <div class="header-top">
+        <button type="button" class="btn btn-icon" id="btn-sidebar" aria-label="Sections" title="Sections">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="2" width="5" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4h8M9 9h8M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#c45c2a" stop-opacity="0.7"/><stop offset="100%" stop-color="#0a0707" stop-opacity="0"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="#0a0707"/><rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#8f1d1d" stroke-width="1.2"/><circle cx="16" cy="16" r="12" fill="url(#g)"/><path d="M18.2 7.2a7.6 7.6 0 1 0 0 16.1 6.4 6.4 0 1 1 0-16.1z" fill="#e6d5be"/></svg>
-          <h1>Comic Writing Room</h1>
+          <img class="brand-mark" src="icons/AppIcon.svg" alt="" width="28" height="28">
+          <h1 id="project-title">Comic Writing Room</h1>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn" id="btn-sprint">Sprint</button>
-          <button type="button" class="btn" id="btn-focus">Into the Dark</button>
-          <div class="popover-wrap">
-            <button type="button" class="btn" id="btn-aids" data-popover="aids">Type</button>
-            <div class="popover" id="aids-popover">
-              <label class="aid-row"><input type="checkbox" id="chk-para-focus"> Paragraph focus</label>
-              <label class="aid-row"><input type="checkbox" id="chk-typewriter"> Typewriter scroll</label>
-              <p class="hint">Paragraph focus dims every paragraph except the one you are in. Typewriter scroll keeps the current line near the middle.</p>
+        <div class="toolbar-end">
+          <span id="saved-indicator" class="save-pill" dir="ltr">Saved</span>
+          <button type="button" class="btn" id="btn-focus" title="Into the Dark">Focus</button>
+          <div class="more-wrap">
+            <button type="button" class="btn" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More</button>
+            <div class="more-menu" id="more-menu">
+              <button type="button" class="btn" id="btn-sprint">Sprint</button>
+              <div class="popover-wrap">
+                <button type="button" class="btn" id="btn-aids" data-popover="aids">Type</button>
+                <div class="popover" id="aids-popover">
+                  <label class="aid-row"><input type="checkbox" id="chk-para-focus"> Paragraph focus</label>
+                  <label class="aid-row"><input type="checkbox" id="chk-typewriter"> Typewriter scroll</label>
+                  <p class="hint">Paragraph focus dims every paragraph except the one you are in. Typewriter scroll keeps the current line near the middle.</p>
+                </div>
+              </div>
+              <div class="popover-wrap">
+                <button type="button" class="btn" id="btn-soundscape" data-popover="soundscape">Soundscape</button>
+                <div class="popover" id="soundscape-popover">
+                  <label class="aid-row"><input type="checkbox" id="chk-soundscape"> Ambient sound</label>
+                  <p class="hint">Rain, wind, and a low drone. Off until you turn it on.</p>
+                  <label class="field"><span>Volume</span><input type="range" id="soundscape-volume" min="0" max="100" value="35"></label>
+                </div>
+              </div>
+              <button type="button" class="btn" id="btn-sound" title="Typewriter sound, off by default">Sound</button>
+              <button type="button" class="btn" id="btn-ambient-menu" title="Fog, grain, and embers. Off until you turn it on.">Ambience</button>
+              <button type="button" class="btn" id="btn-export-json" title="Save a backup file">Export JSON</button>
+              <button type="button" class="btn" id="btn-export-text" title="Export a readable copy">Export text</button>
+              <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
+              <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
+              <button type="button" class="btn" id="btn-genre">Genre</button>
+              <button type="button" class="btn" id="theme-toggle">Light</button>
+              <button type="button" class="btn" id="btn-lang" lang="he">עברית</button>
             </div>
           </div>
-          <div class="popover-wrap">
-            <button type="button" class="btn" id="btn-soundscape" data-popover="soundscape">Soundscape</button>
-            <div class="popover" id="soundscape-popover">
-              <label class="aid-row"><input type="checkbox" id="chk-soundscape"> Ambient sound</label>
-              <p class="hint">Rain, wind, and a low drone. Off until you turn it on.</p>
-              <label class="field"><span>Volume</span><input type="range" id="soundscape-volume" min="0" max="100" value="35"></label>
-            </div>
-          </div>
-          <button type="button" class="btn" id="btn-sound" title="Typewriter sound, off by default">Sound</button>
-          <button type="button" class="btn" id="btn-export-json" title="Save a backup file">Export JSON</button>
-          <button type="button" class="btn" id="btn-export-text" title="Export a readable copy">Export text</button>
-          <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
-          <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
-          <button type="button" class="btn" id="theme-toggle">Light</button>
         </div>
       </div>
       <div class="status">
-        <span id="saved-indicator">Saved</span>
-        <span id="word-count-current">0 words</span>
-        <span id="word-count-total">0 total</span>
-        <span id="streak-label">No streak</span>
+        <span id="word-count-current" dir="ltr">0 words</span>
+        <span id="word-count-total" dir="ltr">0 total</span>
+        <span id="streak-label" dir="ltr">No streak</span>
         <div class="goal" id="goal-wrap" title="Daily word goal">
           <div class="goal-bar"><div id="goal-fill"></div></div>
-          <span id="goal-label">0 / 500</span>
+          <span id="goal-label" dir="ltr">0 / 500</span>
         </div>
-        <span id="sprint-readout"></span>
+        <span id="sprint-readout" dir="ltr"></span>
       </div>
     </header>
     <div class="focus-bar" id="focus-bar">
-      <span class="brand-mini">Into the Dark · <span id="focus-section-name">Title &amp; Pitch</span></span>
+      <span class="brand-mini">Focus · <span id="focus-section-name">Title &amp; Pitch</span></span>
       <div class="status">
         <span id="focus-saved">Saved</span>
         <span id="focus-words">0 words</span>
@@ -1324,8 +1674,8 @@ button, .btn, a.btn { touch-action: manipulation; }
       <div class="header-actions">
         <button type="button" class="btn" id="btn-para-focus-focusbar">Paragraph</button>
         <button type="button" class="btn" id="btn-typewriter-focusbar">Typewriter</button>
-        <button type="button" class="btn" id="btn-ambient" title="Fog and embers">Ambient</button>
-        <button type="button" class="btn" id="btn-focus-exit">Leave the dark</button>
+        <button type="button" class="btn" id="btn-ambient" title="Fog, grain, and embers. Off until you turn it on.">Ambience</button>
+        <button type="button" class="btn" id="btn-focus-exit">Exit focus</button>
       </div>
     </div>
     <div class="body">
@@ -1333,9 +1683,9 @@ button, .btn, a.btn { touch-action: manipulation; }
       <main class="main" id="main">
         <section class="panel" id="panel-titlePitch">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Title</span>
@@ -1348,9 +1698,9 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-theme">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Theme</span>
@@ -1359,9 +1709,9 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-worldRules">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>World &amp; Rules</span>
@@ -1370,33 +1720,33 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-locations">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-locations"></div>
         </section>
         <section class="panel" id="panel-characters">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-characters"></div>
         </section>
         <section class="panel" id="panel-creatures">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-creatures"></div>
         </section>
         <section class="panel" id="panel-factions">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Factions / Communities</span>
@@ -1405,9 +1755,9 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-plotOutline">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Plot Outline</span>
@@ -1418,33 +1768,33 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-issues">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-issues"></div>
         </section>
         <section class="panel" id="panel-corkboard">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-corkboard"></div>
         </section>
         <section class="panel" id="panel-script">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-script"></div>
         </section>
         <section class="panel" id="panel-dialogueNotes">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Dialogue Notes</span>
@@ -1453,9 +1803,9 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-artNotes">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Art &amp; Visual Notes</span>
@@ -1464,18 +1814,18 @@ button, .btn, a.btn { touch-action: manipulation; }
         </section>
         <section class="panel" id="panel-moodBoard">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <div id="list-moodBoard"></div>
           <input type="file" id="mood-file" class="hidden-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
         </section>
         <section class="panel" id="panel-scratchpad">
           <header class="title-card">
-            <p class="eyebrow"></p>
+            <p class="eyebrow" dir="auto"></p>
             <h2></h2>
-            <p class="prompt"></p>
+            <p class="prompt" dir="auto"></p>
           </header>
           <label class="field">
             <span>Ideas / Scratchpad</span>
@@ -1486,6 +1836,27 @@ button, .btn, a.btn { touch-action: manipulation; }
     </div>
   </div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="genre-sheet" id="genre-sheet" role="dialog" aria-modal="true" aria-labelledby="genre-title">
+    <div class="genre-box">
+      <div class="genre-head">
+        <h2 id="genre-title">Look</h2>
+        <button type="button" class="btn genre-close" id="genre-close" aria-label="Close">×</button>
+      </div>
+      <div class="genre-scroll">
+        <p>Pick a look for this writing room. It changes decoration only.</p>
+        <div class="genre-grid" id="genre-choices"></div>
+        <p class="genre-note" id="genre-note" hidden>Horror theme is only a look. It changes decoration, not your writing.</p>
+        <div class="genre-row">
+          <label id="gore-row">Gore <select id="gore-level"><option value="off">Off</option><option value="mild">Mild</option><option value="full">Full</option></select></label>
+          <label>Effects <select id="effects-level"><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>
+        </div>
+        <p class="genre-note">Fonts: Bangers, Fredoka, Creepster, Orbitron, Special Elite, Karantina, Rubik, Frank Ruhl Libre, Comic Neue. Their OFL or Apache licenses are in the fonts folder.</p>
+      </div>
+      <div class="genre-foot">
+        <button type="button" class="btn btn-accent" id="genre-done">Done</button>
+      </div>
+    </div>
+  </div>
   <div class="modal" id="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-box">
@@ -1641,7 +2012,7 @@ button, .btn, a.btn { touch-action: manipulation; }
     return {
       dailyGoal: 500,
       sound: false,
-      ambient: true,
+      ambient: false,
       paragraphFocus: false,
       typewriterScroll: false,
       soundscapeOn: false,
@@ -1667,6 +2038,9 @@ button, .btn, a.btn { touch-action: manipulation; }
     return {
       version: 1,
       theme: 'dark',
+      genre: 'midnight',
+      gore: 'mild',
+      effects: 'subtle',
       activeSection: 'titlePitch',
       selected: {
         characters: null,
@@ -1710,6 +2084,30 @@ button, .btn, a.btn { touch-action: manipulation; }
   function isDesktop() {
     return !!(window.desktopAPI && window.desktopAPI.isDesktop);
   }
+
+  /* cwr-native-start */
+  // The GitHub Pages site has no native handler, so this stays null in the browser.
+  function nativeHost() {
+    try {
+      var handlers = window.webkit && window.webkit.messageHandlers;
+      if (!handlers || !handlers.comicWritingRoom) return null;
+      return handlers.comicWritingRoom;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function decodeBase64Utf8(b64) {
+    var binary = atob(b64);
+    var bytes = new Uint8Array(binary.length);
+    var i;
+    for (i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(bytes);
+    var encoded = '';
+    for (i = 0; i < bytes.length; i++) encoded += '%' + ('00' + bytes[i].toString(16)).slice(-2);
+    try { return decodeURIComponent(encoded); } catch (err) { return binary; }
+  }
+  /* cwr-native-end */
 
   function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1867,6 +2265,8 @@ button, .btn, a.btn { touch-action: manipulation; }
   function updateWindowTitle() {
     var t = (state.fields.title || '').trim() || 'Comic Writing Room';
     document.title = t;
+    var heading = $('project-title');
+    if (heading) heading.textContent = t;
     if (isDesktop() && window.desktopAPI.setTitle) window.desktopAPI.setTitle(t);
   }
 
@@ -1897,12 +2297,19 @@ button, .btn, a.btn { touch-action: manipulation; }
     }
     SECTIONS.forEach(function (section) {
       var dot = document.querySelector('.sidebar button[data-section="' + section.id + '"] .done-dot');
-      if (dot) dot.classList.toggle('is-on', sectionWordCount(section.id) > 0);
+      if (dot) {
+        var filled = sectionWordCount(section.id) > 0;
+        dot.classList.toggle('is-on', filled);
+        if (filled) dot.setAttribute('aria-label', 'Has writing');
+        else dot.removeAttribute('aria-label');
+      }
     });
     var soundBtn = $('btn-sound');
     if (soundBtn) soundBtn.classList.toggle('is-on', !!state.prefs.sound);
     var ambBtn = $('btn-ambient');
     if (ambBtn) ambBtn.classList.toggle('is-on', !!state.prefs.ambient);
+    var ambMenu = $('btn-ambient-menu');
+    if (ambMenu) ambMenu.classList.toggle('is-on', !!state.prefs.ambient);
     if (typeof syncWriterAidButtons === 'function') syncWriterAidButtons();
   }
 
@@ -1910,26 +2317,85 @@ button, .btn, a.btn { touch-action: manipulation; }
     updateProgressUI();
   }
 
-  function applyTheme() {
-    if (state.theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      $('theme-toggle').textContent = 'Dark';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      $('theme-toggle').textContent = 'Light';
+  var GENRES = [
+    { id: 'midnight', name: 'Midnight Ink', mood: 'Quiet night studio' },
+    { id: 'chill', name: 'Chill', mood: 'Soft and peaceful' },
+    { id: 'horror', name: 'Horror', mood: 'Dark decoration only' },
+    { id: 'action', name: 'Action', mood: 'Bold and loud' },
+    { id: 'scifi', name: 'Sci-fi', mood: 'Cool and precise' },
+    { id: 'noir', name: 'Noir', mood: 'Smoky and amber' }
+  ];
+
+  function knownGenre(value) {
+    for (var i = 0; i < GENRES.length; i++) if (GENRES[i].id === value) return value;
+    return 'midnight';
+  }
+
+  var LANG_KEY = 'comic-writing-room-lang';
+
+  function uiLanguage() {
+    try { return localStorage.getItem(LANG_KEY) === 'he' ? 'he' : 'en'; }
+    catch (err) { return 'en'; }
+  }
+
+  function applyLanguage(lang) {
+    var he = lang === 'he';
+    document.documentElement.lang = he ? 'he' : 'en';
+    document.documentElement.dir = he ? 'rtl' : 'ltr';
+    var btn = $('btn-lang');
+    if (btn) {
+      btn.textContent = he ? 'English' : 'עברית';
+      btn.lang = he ? 'en' : 'he';
     }
+  }
+
+  function applyTheme() {
+    var genre = knownGenre(state.genre);
+    var mode = state.theme === 'light' ? 'light' : 'dark';
+    var effects = state.effects === 'off' || state.effects === 'full' ? state.effects : 'subtle';
+    var gore = state.gore === 'off' || state.gore === 'full' ? state.gore : 'mild';
+    state.genre = genre;
+    state.effects = effects;
+    state.gore = gore;
+    var root = document.documentElement;
+    root.setAttribute('data-theme', genre);
+    root.setAttribute('data-mode', mode);
+    root.setAttribute('data-effects', effects);
+    root.setAttribute('data-gore', gore);
+    var toggle = $('theme-toggle');
+    if (toggle) toggle.textContent = mode === 'light' ? 'Dark' : 'Light';
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', state.theme === 'light' ? '#efe4cf' : '#0a0707');
+    if (themeMeta) {
+      var probe = getComputedStyle(root).getPropertyValue('--canvas').trim();
+      themeMeta.setAttribute('content', probe || (mode === 'light' ? '#F4EBDB' : '#0E0A0B'));
+    }
+    var host = nativeHost();
+    if (host) {
+      try { host.postMessage({ action: 'setLook', genre: genre, mode: mode }); } catch (err) {}
+    }
+    var note = $('genre-note');
+    var goreRow = $('gore-row');
+    if (note) note.hidden = genre !== 'horror';
+    if (goreRow) goreRow.hidden = genre !== 'horror';
+    if ($('gore-level')) $('gore-level').value = gore;
+    if ($('effects-level')) $('effects-level').value = effects;
+    document.querySelectorAll('.genre-card').forEach(function (card) {
+      var on = card.getAttribute('data-genre') === genre;
+      card.classList.toggle('is-on', on);
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var name = card.querySelector('span');
+      if (name) card.setAttribute('aria-label', on ? name.textContent + ' ✓' : name.textContent);
+    });
   }
 
   function setSavedLabel(saving) {
     var el = $('saved-indicator');
     if (saving) {
       el.textContent = 'Saving...';
-      el.className = 'is-saving';
+      el.className = 'save-pill is-saving';
     } else {
       el.textContent = 'Saved';
-      el.className = '';
+      el.className = 'save-pill';
     }
     var fs = $('focus-saved');
     if (fs) {
@@ -1952,7 +2418,7 @@ button, .btn, a.btn { touch-action: manipulation; }
             setSavedLabel(false);
           }).catch(function () {
             $('saved-indicator').textContent = 'Save failed';
-            $('saved-indicator').className = '';
+            $('saved-indicator').className = 'save-pill is-failed';
           });
         } else {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(stateForSave()));
@@ -1961,7 +2427,7 @@ button, .btn, a.btn { touch-action: manipulation; }
         }
       } catch (err) {
         $('saved-indicator').textContent = 'Save failed';
-        $('saved-indicator').className = '';
+        $('saved-indicator').className = 'save-pill is-failed';
       }
     };
     if (immediate) run();
@@ -1983,6 +2449,8 @@ button, .btn, a.btn { touch-action: manipulation; }
   }
 
   function storageProtocolRisk() {
+    // cwr: is the app's own origin. It keeps localStorage and must keep rendering.
+    // Only file, blob, and about are unsafe.
     try {
       var p = location.protocol;
       return p === 'file:' || p === 'blob:' || p === 'about:';
@@ -2000,7 +2468,7 @@ button, .btn, a.btn { touch-action: manipulation; }
         var el = $('saved-indicator');
         if (el) {
           el.textContent = 'Save failed';
-          el.className = '';
+          el.className = 'save-pill is-failed';
         }
         return false;
       }
@@ -2086,6 +2554,9 @@ button, .btn, a.btn { touch-action: manipulation; }
     var next = emptyState();
     if (!raw || typeof raw !== 'object') return next;
     if (raw.theme === 'light' || raw.theme === 'dark') next.theme = raw.theme;
+    next.genre = knownGenre(raw.genre);
+    next.gore = raw.gore === 'off' || raw.gore === 'mild' || raw.gore === 'full' ? raw.gore : 'mild';
+    next.effects = raw.effects === 'off' || raw.effects === 'subtle' || raw.effects === 'full' ? raw.effects : 'subtle';
     if (typeof raw.activeSection === 'string' && sectionById(raw.activeSection)) {
       next.activeSection = raw.activeSection;
     }
@@ -2113,7 +2584,7 @@ button, .btn, a.btn { touch-action: manipulation; }
     var goal = parseInt(prefs.dailyGoal, 10);
     next.prefs.dailyGoal = isFinite(goal) && goal > 0 ? goal : 500;
     next.prefs.sound = !!prefs.sound;
-    next.prefs.ambient = prefs.ambient !== false;
+    next.prefs.ambient = prefs.ambient === undefined ? false : !!prefs.ambient;
     next.prefs.paragraphFocus = !!prefs.paragraphFocus;
     next.prefs.typewriterScroll = !!prefs.typewriterScroll;
     next.prefs.soundscapeOn = !!prefs.soundscapeOn;
@@ -2332,17 +2803,27 @@ button, .btn, a.btn { touch-action: manipulation; }
     renderPlotBeats();
   }
 
+  function emptyFigure(kind) {
+    return el('div', { className: 'empty-art empty-art-' + kind, 'aria-hidden': 'true' });
+  }
+
   function renderScript() {
     var root = $('list-script');
     root.innerHTML = '';
+    var panel = $('panel-script');
+    if (!state.pages.length) {
+      if (panel) panel.classList.add('is-empty');
+      root.appendChild(emptyFigure('page'));
+      root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
+      root.appendChild(el('div', { className: 'list-toolbar' }, [
+        el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add-page', text: 'Add page' })
+      ]));
+      return;
+    }
+    if (panel) panel.classList.remove('is-empty');
     root.appendChild(el('div', { className: 'list-toolbar' }, [
       el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add-page', text: 'Add page' })
     ]));
-
-    if (!state.pages.length) {
-      root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
-      return;
-    }
 
     state.pages.forEach(function (page, pageIndex) {
       var block = el('div', { className: 'page-block', 'data-page-id': page.id });
@@ -2367,6 +2848,7 @@ button, .btn, a.btn { touch-action: manipulation; }
           el('button', { type: 'button', 'data-action': 'page-delete', 'aria-label': 'Delete page', text: 'Delete' })
         ])
       ]));
+      if (!(page.panels || []).length) block.appendChild(emptyFigure('page'));
 
       (page.panels || []).forEach(function (panel, panelIndex) {
         var card = el('div', { className: 'panel-card', 'data-panel-id': panel.id });
@@ -2509,6 +2991,18 @@ button, .btn, a.btn { touch-action: manipulation; }
   }
 
   function downloadFile(name, text, mime) {
+    var host = nativeHost();
+    if (host) {
+      try {
+        host.postMessage({
+          action: 'exportFile',
+          filename: name,
+          text: text,
+          mime: mime || 'application/octet-stream'
+        });
+        return;
+      } catch (err) {}
+    }
     var blob = new Blob([text], { type: mime || 'application/octet-stream' });
     if (isAppleTouch() && navigator.share && navigator.canShare) {
       try {
@@ -2845,7 +3339,7 @@ button, .btn, a.btn { touch-action: manipulation; }
   function setFocusMode(on) {
     document.documentElement.classList.toggle('is-focus', !!on);
     $('btn-focus').classList.toggle('is-on', !!on);
-    $('btn-focus').textContent = on ? 'Leave the dark' : 'Into the Dark';
+    $('btn-focus').textContent = on ? 'Exit focus' : 'Focus';
     syncAmbient();
     if (on) setTimeout(function () { autosizeAll(document); }, 40);
   }
@@ -2877,7 +3371,8 @@ button, .btn, a.btn { touch-action: manipulation; }
 
   function syncAmbient() {
     var canvas = $('ambient-canvas');
-    var should = document.documentElement.classList.contains('is-focus') && state.prefs.ambient && !prefersReducedMotion();
+    document.documentElement.classList.toggle('is-ambience', !!(state.prefs && state.prefs.ambient));
+    var should = !!(state.prefs && state.prefs.ambient) && !prefersReducedMotion();
     if (should) {
       canvas.classList.add('is-on');
       startAmbient();
@@ -3865,11 +4360,16 @@ button, .btn, a.btn { touch-action: manipulation; }
       ? 'Drop images here, or choose files. They are copied into this app’s data folder.'
       : 'Drop images here, or choose files. They are stored in this browser. Large files can fill it; try to keep each image under 1.5 MB.' }));
     drop.appendChild(el('button', { type: 'button', className: 'btn btn-accent', id: 'btn-mood-add', text: 'Add images' }));
+    var moodPanel = $('panel-moodBoard');
+    if (!(state.moodBoard || []).length) {
+      if (moodPanel) moodPanel.classList.add('is-empty');
+      root.appendChild(emptyFigure('mood'));
+      root.appendChild(el('p', { className: 'empty', text: 'No images yet.' }));
+    } else if (moodPanel) {
+      moodPanel.classList.remove('is-empty');
+    }
     root.appendChild(drop);
     var grid = el('div', { className: 'mood-grid' });
-    if (!(state.moodBoard || []).length) {
-      grid.appendChild(el('p', { className: 'empty', text: 'No images yet.' }));
-    }
     (state.moodBoard || []).forEach(function (item) {
       var tile = el('div', { className: 'mood-tile', 'data-id': item.id });
       var img = el('img', { alt: item.name || 'Image' });
@@ -4068,12 +4568,66 @@ button, .btn, a.btn { touch-action: manipulation; }
     return Promise.all(jobs).then(function () { return copy; });
   }
 
+  function roomIsEmpty() {
+    var fields = state.fields || {};
+    var keys = Object.keys(fields);
+    var i;
+    for (i = 0; i < keys.length; i++) {
+      if (String(fields[keys[i]] || '').trim()) return false;
+    }
+    if ((state.pages || []).length) return false;
+    if ((state.moodBoard || []).length) return false;
+    var lists = ['locations', 'characters', 'creatures', 'issues', 'plotBeats'];
+    for (i = 0; i < lists.length; i++) {
+      if ((state[lists[i]] || []).length) return false;
+    }
+    return true;
+  }
+
   function showSplash() {
     var splash = $('splash');
     if (!splash) return;
     var title = (state.fields.title || '').trim() || 'Your Story';
     $('splash-title').textContent = title;
+    var art = $('splash-empty');
+    if (art) art.hidden = !roomIsEmpty();
     splash.classList.remove('is-hidden');
+  }
+
+  var ONBOARDING_KEY = 'comic-writing-room-onboarding-seen';
+  var onboardingStep = 0;
+
+  function onboardingSeen() {
+    try { return localStorage.getItem(ONBOARDING_KEY) === '1'; }
+    catch (err) { return true; }
+  }
+
+  function finishOnboarding() {
+    try { localStorage.setItem(ONBOARDING_KEY, '1'); } catch (err) {}
+    var board = $('onboarding');
+    if (board) board.hidden = true;
+    showSplash();
+  }
+
+  function showOnboardingStep(step) {
+    onboardingStep = step;
+    document.querySelectorAll('.onboarding-screen').forEach(function (screen, index) {
+      screen.hidden = index !== step;
+    });
+    var next = $('onboarding-next');
+    if (next) next.textContent = step === 2 ? 'Get Started' : 'Continue';
+    var skip = $('onboarding-skip');
+    if (skip) skip.hidden = step === 2;
+    document.querySelectorAll('.onboarding-dots span').forEach(function (dot, index) {
+      dot.classList.toggle('is-on', index === step);
+    });
+  }
+
+  function openOnboarding() {
+    var board = $('onboarding');
+    if (!board) return;
+    board.hidden = false;
+    showOnboardingStep(0);
   }
 
   function hideSplash() {
@@ -4156,6 +4710,11 @@ button, .btn, a.btn { touch-action: manipulation; }
       });
     }
     if ($('splash-continue')) $('splash-continue').addEventListener('click', hideSplash);
+    if ($('onboarding-skip')) $('onboarding-skip').addEventListener('click', finishOnboarding);
+    if ($('onboarding-next')) $('onboarding-next').addEventListener('click', function () {
+      if (onboardingStep >= 2) finishOnboarding();
+      else showOnboardingStep(onboardingStep + 1);
+    });
     if ($('list-plotBeats')) {
       $('list-plotBeats').addEventListener('click', function (event) { onListClick('plotBeats', event); });
       $('list-plotBeats').addEventListener('input', function (event) { onListInput('plotBeats', event); });
@@ -4196,6 +4755,38 @@ button, .btn, a.btn { touch-action: manipulation; }
       var button = event.target.closest('button[data-section]');
       if (!button) return;
       setSection(button.getAttribute('data-section'));
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        document.documentElement.classList.remove('is-nav-open');
+      }
+    });
+    $('btn-sidebar').addEventListener('click', function () {
+      var root = document.documentElement;
+      if (window.matchMedia('(max-width: 899px)').matches) root.classList.toggle('is-nav-open');
+      else root.classList.toggle('is-nav-collapsed');
+    });
+    var backdrop = $('nav-backdrop');
+    if (backdrop) backdrop.addEventListener('click', function () {
+      document.documentElement.classList.remove('is-nav-open');
+    });
+    $('btn-more').addEventListener('click', function (event) {
+      event.stopPropagation();
+      var menu = $('more-menu');
+      var open = menu.classList.toggle('is-open');
+      $('btn-more').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $('more-menu').addEventListener('click', function (event) {
+      if (event.target.closest('[data-popover]') || event.target.closest('.popover') || event.target.closest('input') || event.target.closest('label')) return;
+      if (event.target.closest('button')) {
+        $('more-menu').classList.remove('is-open');
+        $('btn-more').setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.more-wrap')) return;
+      var menu = $('more-menu');
+      if (menu) menu.classList.remove('is-open');
+      var more = $('btn-more');
+      if (more) more.setAttribute('aria-expanded', 'false');
     });
 
     $('field-title').addEventListener('input', function (event) {
@@ -4230,9 +4821,109 @@ button, .btn, a.btn { touch-action: manipulation; }
       applyTheme();
       persist(true);
     });
+    if ($('btn-lang')) $('btn-lang').addEventListener('click', function () {
+      var next = uiLanguage() === 'he' ? 'en' : 'he';
+      try { localStorage.setItem(LANG_KEY, next); } catch (err) {}
+      applyLanguage(next);
+    });
+    applyLanguage(uiLanguage());
+    var genreChoices = $('genre-choices');
+    if (genreChoices) {
+      GENRES.forEach(function (genre) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'genre-card';
+        button.setAttribute('data-genre', genre.id);
+        button.setAttribute('aria-pressed', 'false');
+        var thumb = document.createElement('img');
+        thumb.className = 'genre-thumb';
+        thumb.alt = '';
+        thumb.src = 'icons/thumb-' + genre.id + '-512.png';
+        thumb.width = 512;
+        thumb.height = 512;
+        var name = document.createElement('span');
+        name.textContent = genre.name;
+        var mood = document.createElement('small');
+        mood.textContent = genre.mood;
+        button.appendChild(thumb);
+        button.appendChild(name);
+        button.appendChild(mood);
+        button.addEventListener('click', function () {
+          state.genre = genre.id;
+          applyTheme();
+          persist(true);
+        });
+        genreChoices.appendChild(button);
+      });
+      applyTheme();
+    }
+    var genreOpener = null;
+    function genreFocusables(sheet) {
+      var nodes = sheet.querySelectorAll('button, [href], input, select, textarea');
+      var list = [];
+      var i;
+      for (i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.disabled || node.closest('[hidden]')) continue;
+        var style = window.getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden') continue;
+        list.push(node);
+      }
+      return list;
+    }
+    function openGenreSheet(event) {
+      var sheet = $('genre-sheet');
+      if (!sheet) return;
+      genreOpener = event && event.currentTarget ? event.currentTarget : document.activeElement;
+      applyTheme();
+      sheet.classList.add('is-open');
+      var closeBtn = $('genre-close');
+      if (closeBtn) closeBtn.focus();
+    }
+    function visibleFocus(node) {
+      if (!node || !node.focus) return null;
+      var style = window.getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return null;
+      return node;
+    }
+    function closeGenreSheet() {
+      var sheet = $('genre-sheet');
+      if (sheet) sheet.classList.remove('is-open');
+      var opener = genreOpener;
+      genreOpener = null;
+      var target = opener && opener.closest && opener.closest('.more-menu') ? $('btn-more') : opener;
+      setTimeout(function () {
+        var live = visibleFocus(target) || visibleFocus($('btn-more')) || visibleFocus($('splash-genre'));
+        if (live) live.focus();
+      }, 0);
+    }
+    if ($('btn-genre')) $('btn-genre').addEventListener('click', openGenreSheet);
+    if ($('splash-genre')) $('splash-genre').addEventListener('click', openGenreSheet);
+    if ($('genre-done')) $('genre-done').addEventListener('click', closeGenreSheet);
+    if ($('genre-close')) $('genre-close').addEventListener('click', closeGenreSheet);
+    if ($('genre-sheet')) $('genre-sheet').addEventListener('click', function (event) {
+      if (event.target.id === 'genre-sheet') closeGenreSheet();
+    });
+    if ($('gore-level')) $('gore-level').addEventListener('change', function (event) {
+      state.gore = event.target.value;
+      applyTheme();
+      persist(true);
+    });
+    if ($('effects-level')) $('effects-level').addEventListener('change', function (event) {
+      state.effects = event.target.value;
+      applyTheme();
+      persist(true);
+    });
     $('btn-export-json').addEventListener('click', exportJson);
     $('btn-export-text').addEventListener('click', exportMarkdown);
     $('btn-import').addEventListener('click', function () {
+      var host = nativeHost();
+      if (host) {
+        try {
+          host.postMessage({ action: 'importJson' });
+          return;
+        } catch (err) {}
+      }
       $('import-file').click();
     });
     $('import-file').addEventListener('change', function (event) {
@@ -4249,11 +4940,15 @@ button, .btn, a.btn { touch-action: manipulation; }
       if (state.prefs.sound) ensureAudio();
       persist(true);
     });
-    $('btn-ambient').addEventListener('click', function () {
+    function toggleAmbient() {
       state.prefs.ambient = !state.prefs.ambient;
       persist(true);
       syncAmbient();
-    });
+      updateProgressUI();
+    }
+    $('btn-ambient').addEventListener('click', toggleAmbient);
+    var ambMenu = $('btn-ambient-menu');
+    if (ambMenu) ambMenu.addEventListener('click', toggleAmbient);
     $('btn-sprint').addEventListener('click', offerSprint);
     $('goal-wrap').addEventListener('click', offerGoal);
 
@@ -4263,9 +4958,32 @@ button, .btn, a.btn { touch-action: manipulation; }
       if (event.target.id === 'modal-backdrop') closeModal(false);
     });
     document.addEventListener('keydown', function (event) {
+      if (event.key === 'Tab') {
+        var openSheet = $('genre-sheet');
+        if (openSheet && openSheet.classList.contains('is-open')) {
+          var items = genreFocusables(openSheet);
+          if (items.length) {
+            var first = items[0];
+            var last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
       if (event.key === 'Escape') {
+        var board = $('onboarding');
+        if (board && !board.hidden) { finishOnboarding(); return; }
         if (mentionState && mentionState.open) { hideMentions(); return; }
         if (document.querySelector('.popover.is-open')) { closePopovers(); return; }
+        if ($('genre-sheet') && $('genre-sheet').classList.contains('is-open')) {
+          closeGenreSheet();
+          return;
+        }
         if ($('modal').classList.contains('is-open')) {
           closeModal(false);
           return;
@@ -4368,8 +5086,13 @@ button, .btn, a.btn { touch-action: manipulation; }
       initPhoneViewport();
       bindExitSave();
       updateSaveWarning(true);
+      syncAmbient();
       showSplash();
-      if (!window.desktopAPI && 'serviceWorker' in navigator && !location.protocol.startsWith('file')) {
+      if (!onboardingSeen()) openOnboarding();
+      var pageProtocol = '';
+      try { pageProtocol = location.protocol; } catch (e) { pageProtocol = ''; }
+      var isWebOrigin = pageProtocol === 'http:' || pageProtocol === 'https:';
+      if (!window.desktopAPI && !nativeHost() && isWebOrigin && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(function () {});
       }
 
@@ -4393,6 +5116,31 @@ button, .btn, a.btn { touch-action: manipulation; }
       ready();
     }
   }
+
+  window.__cwrNative = {
+    deliverImport: function (filename, base64Text) {
+      var text;
+      try {
+        text = decodeBase64Utf8(String(base64Text || ''));
+      } catch (err) {
+        openModal({
+          text: 'This file could not be read. It may not be a valid backup.',
+          confirm: 'OK',
+          hideCancel: true
+        }).then(function () { resetModalButtons(); });
+        return;
+      }
+      var name = filename ? String(filename) : 'comic-writing-room.json';
+      var file = new File([text], name, { type: 'application/json' });
+      importJsonFile(file);
+    },
+    setLook: function (genre, mode, gore) {
+      state.genre = knownGenre(genre);
+      if (mode === 'light' || mode === 'dark') state.theme = mode;
+      if (gore === 'off' || gore === 'mild' || gore === 'full') state.gore = gore;
+      applyTheme();
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

@@ -1,0 +1,31 @@
+/* Point the original room's variable names at the active genre tokens. */
+:root {
+  --bg: var(--canvas);
+  --bg-deep: var(--canvas);
+  --bg-canvas: var(--canvas);
+  --bg-side: var(--sidebar);
+  --bg-sidebar: var(--sidebar);
+  --bg-header: var(--sidebar);
+  --bg-surface: var(--surface);
+  --surface-2: var(--raised);
+  --bg-raised: var(--raised);
+  --bg-input: var(--input);
+  --text-primary: var(--text);
+  --text-soft: var(--text2);
+  --text-secondary: var(--text2);
+  --text-muted: var(--muted);
+  --border-subtle: var(--border);
+  --border-strong: var(--ink);
+  --ember: var(--accent);
+  --ember-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --moon: var(--accent2);
+  --moon-dim: var(--text2);
+  --focus-ring: var(--focus);
+  --saved: var(--success);
+  --good: var(--success);
+  --blood: var(--accent);
+  --blood-hot: var(--accent);
+  --danger-bg: color-mix(in srgb, var(--danger) 18%, transparent);
+  --on-danger: #FFFFFF;
+}
