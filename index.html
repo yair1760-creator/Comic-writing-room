@@ -16,41 +16,7 @@
   <title>Comic Writing Room</title>
   <link rel="icon" href="icons/AppIcon.svg" type="image/svg+xml">
   <style>
-:root, [data-theme="dark"] {
-  color-scheme: dark;
-  --bg-canvas:#0E0A0B; --bg-sidebar:#130E0F; --bg-surface:#1A1314; --bg-raised:#241A1B; --bg-input:#171112;
-  --text-primary:#F2E9DC; --text-secondary:#CFC2B2; --text-muted:#A39587;
-  --accent:#E8743B; --on-accent:#1A0F0B; --accent-soft:rgba(232,116,59,.16);
-  --link:#F0A070; --moon:#E6D5BE;
-  --border-subtle:#2E2224; --border-strong:#94695F; --focus:#F0A070;
-  --danger:#F08A80; --danger-fill:#C4382F; --on-danger:#FFFFFF;
-  --success:#8FCB9B; --warning:#D2B27A;
-  --shadow-1:0 1px 2px rgba(0,0,0,.40);
-  --shadow-2:0 6px 16px rgba(0,0,0,.45);
-  --shadow-3:0 18px 40px rgba(0,0,0,.55);
-  --vignette: transparent;
-  --bg: var(--bg-canvas);
-  --bg-deep: var(--bg-canvas);
-  --bg-side: var(--bg-sidebar);
-  --bg-header: var(--bg-sidebar);
-  --surface: var(--bg-surface);
-  --surface-2: var(--bg-raised);
-  --input: var(--bg-input);
-  --text: var(--text-primary);
-  --text-soft: var(--text-secondary);
-  --muted: var(--text-muted);
-  --border: var(--border-subtle);
-  --blood: var(--danger-fill);
-  --blood-hot: var(--accent);
-  --ember: var(--accent);
-  --ember-soft: var(--accent-soft);
-  --moon-dim: var(--text-secondary);
-  --focus-ring: var(--focus);
-  --danger-bg: rgba(196,56,47,.18);
-  --saved: var(--success);
-  --good: var(--success);
-  --shadow: var(--shadow-2);
-  --radius: 12px;
+:root {
   --font-ui: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
   --font-serif: ui-serif, "New York", "Iowan Old Style", Palatino, Georgia, "Noto Serif Hebrew", serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -59,23 +25,22 @@
   --body: var(--font-ui);
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
   --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
+  --radius: 12px;
   --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --radius-pill:999px;
   --sidebar-w:248px; --editor-max:680px; --touch-min:44px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.40);
+  --shadow-2:0 6px 16px rgba(0,0,0,.45);
+  --shadow-3:0 18px 40px rgba(0,0,0,.55);
+  --shadow: var(--shadow-2);
+  --warning: #D2B27A;
+  --on-danger: #FFFFFF;
+  --vignette: transparent;
 }
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg-canvas:#F4EBDB; --bg-sidebar:#EBDFC9; --bg-surface:#FBF5E9; --bg-raised:#FFFBF2; --bg-input:#FFFDF7;
-  --text-primary:#1C1411; --text-secondary:#43342C; --text-muted:#675548;
-  --accent:#A33B12; --on-accent:#FFFFFF; --accent-soft:rgba(163,59,18,.10);
-  --link:#8A3010; --moon:#3A2C26;
-  --border-subtle:#D6C4A8; --border-strong:#8F6F55; --focus:#A33B12;
-  --danger:#9B1D16; --danger-fill:#9B1D16; --on-danger:#FFFFFF;
-  --success:#2A6840; --warning:#6F5020;
+[data-mode="light"] {
+  --warning: #6F5020;
   --shadow-1:0 1px 2px rgba(60,30,10,.10);
   --shadow-2:0 6px 16px rgba(60,30,10,.12);
   --shadow-3:0 18px 40px rgba(60,30,10,.16);
-  --danger-bg: rgba(155,29,22,.10);
 }
 
 * { box-sizing: border-box; }
@@ -86,10 +51,7 @@ html, body {
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 50% -10%, #2a1210 0%, transparent 52%),
-    radial-gradient(ellipse at 100% 100%, #1a0a0c 0%, transparent 46%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--body);
   font-size: 16px;
@@ -118,7 +80,7 @@ body::after {
   mix-blend-mode: overlay;
 }
 
-[data-theme="light"] body::after { opacity: 0.09; mix-blend-mode: multiply; }
+[data-mode="light"] body::after { opacity: 0.09; mix-blend-mode: multiply; }
 
 .app {
   display: flex;
@@ -244,7 +206,7 @@ body::after {
   width: 248px;
   flex: 0 0 248px;
   background: linear-gradient(180deg, var(--bg-side), var(--bg-deep));
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   overflow-y: auto;
   padding: 12px 8px 24px;
 }
@@ -293,7 +255,7 @@ body::after {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  margin-left: auto;
+  margin-inline-start: auto;
   background: transparent;
   box-shadow: none;
   flex: 0 0 6px;
@@ -529,10 +491,10 @@ button.btn.is-on {
   background: transparent;
   border: 0;
   color: var(--muted);
-  border-radius: 6px;
-  padding: 6px 8px;
+  border-radius: 8px;
+  padding: 8px;
   font-family: var(--ui);
-  font-size: 0.72rem;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -569,17 +531,17 @@ button.btn.is-on {
 
 .stamp {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
   font-family: var(--ui);
-  font-size: 0.64rem;
+  font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--blood-hot);
   border: 1px solid var(--blood);
-  padding: 3px 7px;
-  border-radius: 2px;
-  opacity: 0.75;
+  padding: 4px 8px;
+  border-radius: 4px;
+  opacity: 1;
   transform: rotate(8deg);
   pointer-events: none;
 }
@@ -623,7 +585,7 @@ button.btn.is-on {
 .page-head h3 {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 22px;
   flex: 0 0 auto;
   color: var(--moon);
 }
@@ -645,7 +607,7 @@ button.btn.is-on {
   content: "";
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(224, 98, 44, 0.18);
+  border: 1px solid var(--accent);
   pointer-events: none;
 }
 
@@ -874,15 +836,15 @@ html.is-focus {
 .splash.is-hidden { display: none; }
 .splash-inner { position: relative; z-index: 1; max-width: 42rem; }
 .splash .eyebrow {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-family: var(--ui);
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  font-size: 0.72rem;
+  font-size: 13px;
   color: var(--ember);
 }
 .splash-title {
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   font-family: var(--display);
   font-size: clamp(2.4rem, 7vw, 4.6rem);
   font-weight: 600;
@@ -893,7 +855,7 @@ html.is-focus {
 .splash-rule {
   width: 120px;
   height: 2px;
-  margin: 0 auto 28px;
+  margin: 0 auto 24px;
   background: linear-gradient(90deg, transparent, var(--ember), transparent);
 }
 .splash .btn-accent { padding: 12px 22px; font-size: 0.85rem; }
@@ -901,7 +863,7 @@ html.is-focus {
 .popover {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 25;
   min-width: 240px;
   background: var(--surface);
@@ -963,7 +925,7 @@ html.is-focus {
 .mention-menu .kind {
   display: block;
   font-family: var(--ui);
-  font-size: 0.65rem;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -999,19 +961,18 @@ html.is-focus {
   padding: 8px 12px 16px;
   align-items: flex-start;
 }
-.cork-cards.is-over { outline: 2px dashed rgba(224, 98, 44, 0.6); outline-offset: -4px; }
+.cork-cards.is-over { outline: 2px dashed var(--accent); outline-offset: -4px; }
 .index-card {
   width: 200px;
   min-height: 150px;
-  background: linear-gradient(180deg, #f4ead4, #e8d7b8);
-  color: #2a1c12;
-  border-radius: 2px;
-  padding: 18px 12px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 16px 12px 12px;
   position: relative;
   box-shadow: 2px 3px 0 rgba(0,0,0,0.25), 0 8px 16px rgba(0,0,0,0.2);
   cursor: grab;
 }
-[data-theme="light"] .index-card { background: linear-gradient(180deg, #fff8ea, #f0e0c4); }
 .index-card:active { cursor: grabbing; }
 .index-card .pin {
   position: absolute;
@@ -1021,7 +982,7 @@ html.is-focus {
   height: 12px;
   margin-left: -6px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f0c8c8, #8a1515 55%, #4a0a0a);
+  background: var(--accent);
   box-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 .index-card input,
@@ -1029,21 +990,21 @@ html.is-focus {
   background: transparent;
   border: 0;
   border-radius: 0;
-  color: #2a1c12;
+  color: var(--text);
   padding: 2px 0;
   font-family: var(--display);
 }
 .index-card input { font-weight: 650; font-size: 1.02rem; }
 .index-card textarea { min-height: 4.2rem; font-size: 0.9rem; line-height: 1.4; }
 .index-card input:focus,
-.index-card textarea:focus { outline: none; box-shadow: none; border-bottom: 1px solid #8a1515; }
+.index-card textarea:focus { outline: none; box-shadow: none; border-bottom: 1px solid var(--accent); }
 .index-card .card-actions { display: flex; justify-content: flex-end; gap: 4px; }
 .index-card .card-actions button {
   background: transparent;
   border: 0;
-  color: #6a4a32;
+  color: var(--ink);
   font-family: var(--ui);
-  font-size: 0.68rem;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1165,13 +1126,13 @@ html, body {
 .index-card .card-handle {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 44px;
   height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6a4a32;
+  color: var(--ink);
   touch-action: none;
   cursor: grab;
   z-index: 1;
@@ -1180,7 +1141,7 @@ html, body {
   content: "";
   width: 16px;
   height: 10px;
-  background: repeating-linear-gradient(to bottom, #6a4a32 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 5px);
   opacity: 0.7;
   pointer-events: none;
 }
@@ -1191,7 +1152,7 @@ html, body {
   cursor: grabbing;
 }
 .index-card.is-drop-target {
-  outline: 2px solid #e0622c;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 button, .btn, a.btn { touch-action: manipulation; }
@@ -1400,7 +1361,7 @@ button.btn.is-on {
   width: var(--sidebar-w);
   flex-basis: var(--sidebar-w);
   background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  border-inline-end: 1px solid var(--border-subtle);
 }
 .sidebar button {
   min-height: 36px;
@@ -1530,20 +1491,23 @@ button:focus-visible {
 @media (max-width: 899px) {
   .header, .focus-bar { padding-left: 12px; padding-right: 12px; }
   .brand-mark { display: none; }
-  .toolbar-end .btn, .save-pill { padding-left: 10px; padding-right: 10px; }
-  .header-top { gap: 6px; }
+  .toolbar-end .btn, .save-pill { padding-inline: 12px; }
+  .header-top { gap: 8px; }
   .main { padding: 16px 16px 80px; }
   .body { flex-direction: column; }
   .sidebar {
     position: fixed;
     z-index: 40;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
     width: min(320px, 88vw);
     height: 100%;
     display: block;
     overflow-x: hidden;
     overflow-y: auto;
-    border-right: 1px solid var(--border-subtle);
+    border-inline-end: 1px solid var(--border-subtle);
+    border-right: 0;
     border-bottom: 0;
     padding: 16px 8px 24px;
     transform: translateX(-105%);
@@ -1573,6 +1537,10 @@ button:focus-visible {
   <script>
     (function () {
       try {
+        if (localStorage.getItem('comic-writing-room-lang') === 'he') {
+          document.documentElement.lang = 'he';
+          document.documentElement.dir = 'rtl';
+        }
         var s = JSON.parse(localStorage.getItem('comic-writing-room-v1') || 'null');
         if (s) {
           var genres = { midnight: 1, chill: 1, horror: 1, action: 1, scifi: 1, noir: 1 };
@@ -1621,8 +1589,10 @@ button:focus-visible {
       <p class="eyebrow">Comic Writing Room</p>
       <h1 class="splash-title" id="splash-title">Your Story</h1>
       <div class="splash-rule"></div>
-      <button type="button" class="btn" id="splash-genre">Choose a look</button>
-      <button type="button" class="btn btn-accent" id="splash-continue">Continue where you left off</button>
+      <div class="splash-actions">
+        <button type="button" class="btn btn-accent" id="splash-continue">Continue where you left off</button>
+        <button type="button" class="btn" id="splash-genre">Choose a look</button>
+      </div>
     </div>
   </div>
   <div class="mention-menu" id="mention-menu"></div>
@@ -1669,6 +1639,7 @@ button:focus-visible {
               <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
               <button type="button" class="btn" id="btn-genre">Genre</button>
               <button type="button" class="btn" id="theme-toggle">Light</button>
+              <button type="button" class="btn" id="btn-lang">עברית</button>
             </div>
           </div>
         </div>
@@ -1858,16 +1829,23 @@ button:focus-visible {
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="genre-sheet" id="genre-sheet" role="dialog" aria-modal="true" aria-labelledby="genre-title">
     <div class="genre-box">
-      <h2 id="genre-title">Look</h2>
-      <p>Pick a look for this writing room. It changes decoration only.</p>
-      <div class="genre-grid" id="genre-choices"></div>
-      <p class="genre-note" id="genre-note" hidden>Horror theme is only a look. It changes decoration, not your writing.</p>
-      <div class="genre-row">
-        <label id="gore-row">Gore <select id="gore-level"><option value="off">Off</option><option value="mild">Mild</option><option value="full">Full</option></select></label>
-        <label>Effects <select id="effects-level"><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>
+      <div class="genre-head">
+        <h2 id="genre-title">Look</h2>
+        <button type="button" class="btn genre-close" id="genre-close" aria-label="Close">×</button>
       </div>
-      <p class="genre-note">Fonts: Bangers, Fredoka, Creepster, Orbitron, Special Elite, Karantina, Rubik, Frank Ruhl Libre, Comic Neue. Their OFL or Apache licenses are in the fonts folder.</p>
-      <button type="button" class="btn btn-accent" id="genre-done">Done</button>
+      <div class="genre-scroll">
+        <p>Pick a look for this writing room. It changes decoration only.</p>
+        <div class="genre-grid" id="genre-choices"></div>
+        <p class="genre-note" id="genre-note" hidden>Horror theme is only a look. It changes decoration, not your writing.</p>
+        <div class="genre-row">
+          <label id="gore-row">Gore <select id="gore-level"><option value="off">Off</option><option value="mild">Mild</option><option value="full">Full</option></select></label>
+          <label>Effects <select id="effects-level"><option value="off">Off</option><option value="subtle">Subtle</option><option value="full">Full</option></select></label>
+        </div>
+        <p class="genre-note">Fonts: Bangers, Fredoka, Creepster, Orbitron, Special Elite, Karantina, Rubik, Frank Ruhl Libre, Comic Neue. Their OFL or Apache licenses are in the fonts folder.</p>
+      </div>
+      <div class="genre-foot">
+        <button type="button" class="btn btn-accent" id="genre-done">Done</button>
+      </div>
     </div>
   </div>
   <div class="modal" id="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
@@ -2344,6 +2322,21 @@ button:focus-visible {
     return 'midnight';
   }
 
+  var LANG_KEY = 'comic-writing-room-lang';
+
+  function uiLanguage() {
+    try { return localStorage.getItem(LANG_KEY) === 'he' ? 'he' : 'en'; }
+    catch (err) { return 'en'; }
+  }
+
+  function applyLanguage(lang) {
+    var he = lang === 'he';
+    document.documentElement.lang = he ? 'he' : 'en';
+    document.documentElement.dir = he ? 'rtl' : 'ltr';
+    var btn = $('btn-lang');
+    if (btn) btn.textContent = he ? 'English' : 'עברית';
+  }
+
   function applyTheme() {
     var genre = knownGenre(state.genre);
     var mode = state.theme === 'light' ? 'light' : 'dark';
@@ -2375,7 +2368,11 @@ button:focus-visible {
     if ($('gore-level')) $('gore-level').value = gore;
     if ($('effects-level')) $('effects-level').value = effects;
     document.querySelectorAll('.genre-card').forEach(function (card) {
-      card.classList.toggle('is-on', card.getAttribute('data-genre') === genre);
+      var on = card.getAttribute('data-genre') === genre;
+      card.classList.toggle('is-on', on);
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var name = card.querySelector('span');
+      if (name) card.setAttribute('aria-label', on ? name.textContent + ' ✓' : name.textContent);
     });
   }
 
@@ -2801,15 +2798,20 @@ button:focus-visible {
   function renderScript() {
     var root = $('list-script');
     root.innerHTML = '';
+    var panel = $('panel-script');
+    if (!state.pages.length) {
+      if (panel) panel.classList.add('is-empty');
+      root.appendChild(emptyFigure('page'));
+      root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
+      root.appendChild(el('div', { className: 'list-toolbar' }, [
+        el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add-page', text: 'Add page' })
+      ]));
+      return;
+    }
+    if (panel) panel.classList.remove('is-empty');
     root.appendChild(el('div', { className: 'list-toolbar' }, [
       el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add-page', text: 'Add page' })
     ]));
-
-    if (!state.pages.length) {
-      root.appendChild(emptyFigure('page'));
-      root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
-      return;
-    }
 
     state.pages.forEach(function (page, pageIndex) {
       var block = el('div', { className: 'page-block', 'data-page-id': page.id });
@@ -4346,9 +4348,13 @@ button:focus-visible {
       ? 'Drop images here, or choose files. They are copied into this app’s data folder.'
       : 'Drop images here, or choose files. They are stored in this browser. Large files can fill it; try to keep each image under 1.5 MB.' }));
     drop.appendChild(el('button', { type: 'button', className: 'btn btn-accent', id: 'btn-mood-add', text: 'Add images' }));
+    var moodPanel = $('panel-moodBoard');
     if (!(state.moodBoard || []).length) {
+      if (moodPanel) moodPanel.classList.add('is-empty');
       root.appendChild(emptyFigure('mood'));
       root.appendChild(el('p', { className: 'empty', text: 'No images yet.' }));
+    } else if (moodPanel) {
+      moodPanel.classList.remove('is-empty');
     }
     root.appendChild(drop);
     var grid = el('div', { className: 'mood-grid' });
@@ -4803,6 +4809,12 @@ button:focus-visible {
       applyTheme();
       persist(true);
     });
+    if ($('btn-lang')) $('btn-lang').addEventListener('click', function () {
+      var next = uiLanguage() === 'he' ? 'en' : 'he';
+      try { localStorage.setItem(LANG_KEY, next); } catch (err) {}
+      applyLanguage(next);
+    });
+    applyLanguage(uiLanguage());
     var genreChoices = $('genre-choices');
     if (genreChoices) {
       GENRES.forEach(function (genre) {
@@ -4810,6 +4822,7 @@ button:focus-visible {
         button.type = 'button';
         button.className = 'genre-card';
         button.setAttribute('data-genre', genre.id);
+        button.setAttribute('aria-pressed', 'false');
         var thumb = document.createElement('img');
         thumb.className = 'genre-thumb';
         thumb.alt = '';
@@ -4845,6 +4858,10 @@ button:focus-visible {
     if ($('btn-genre')) $('btn-genre').addEventListener('click', openGenreSheet);
     if ($('splash-genre')) $('splash-genre').addEventListener('click', openGenreSheet);
     if ($('genre-done')) $('genre-done').addEventListener('click', closeGenreSheet);
+    if ($('genre-close')) $('genre-close').addEventListener('click', closeGenreSheet);
+    if ($('genre-sheet')) $('genre-sheet').addEventListener('click', function (event) {
+      if (event.target.id === 'genre-sheet') closeGenreSheet();
+    });
     if ($('gore-level')) $('gore-level').addEventListener('change', function (event) {
       state.gore = event.target.value;
       applyTheme();
@@ -4904,6 +4921,10 @@ button:focus-visible {
         if (board && !board.hidden) { finishOnboarding(); return; }
         if (mentionState && mentionState.open) { hideMentions(); return; }
         if (document.querySelector('.popover.is-open')) { closePopovers(); return; }
+        if ($('genre-sheet') && $('genre-sheet').classList.contains('is-open')) {
+          closeGenreSheet();
+          return;
+        }
         if ($('modal').classList.contains('is-open')) {
           closeModal(false);
           return;

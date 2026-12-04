@@ -27,4 +27,5 @@
   --blood: var(--accent);
   --blood-hot: var(--accent);
   --danger-bg: color-mix(in srgb, var(--danger) 18%, transparent);
+  --on-danger: #FFFFFF;
 }
