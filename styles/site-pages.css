@@ -1,0 +1,40 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.page {
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px 48px;
+}
+h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-transform);
+  line-height: 0.95;
+}
+.date { margin: 0 0 24px; color: var(--muted); font-size: 13px; font-weight: 600; }
+h2 {
+  margin: 28px 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+p { margin: 0 0 16px; }
+a { color: var(--link); }
+.site-footer {
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: var(--ink-width) solid var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+}

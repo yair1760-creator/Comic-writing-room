@@ -1603,6 +1603,10 @@ button:focus-visible {
         <button type="button" class="btn" id="splash-genre">Choose a look</button>
       </div>
     </div>
+    <footer class="site-footer splash-footer">
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html">Support</a>
+    </footer>
   </div>
   <div class="mention-menu" id="mention-menu"></div>
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
@@ -2718,6 +2722,10 @@ button:focus-visible {
       if (section.id === state.activeSection) btn.setAttribute('aria-current', 'page');
       nav.appendChild(btn);
     });
+    var foot = el('div', { className: 'site-footer' });
+    foot.appendChild(el('a', { href: 'privacy.html', text: 'Privacy' }));
+    foot.appendChild(el('a', { href: 'support.html', text: 'Support' }));
+    nav.appendChild(foot);
   }
 
   function showPanel(id) {

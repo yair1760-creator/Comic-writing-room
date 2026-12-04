@@ -1,8 +1,11 @@
 /* Comic Writing Room phone shell — caches the empty app only. */
-var CACHE = 'cwr-phone-v1.4.0';
+var CACHE = 'cwr-phone-v1.4.1';
 var ASSETS = [
   './',
   './index.html',
+  './privacy.html',
+  './support.html',
+  './styles/site-pages.css',
   './manifest.webmanifest',
   './styles/fonts.css',
   './styles/themes.css',
