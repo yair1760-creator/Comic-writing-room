@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0707">
+  <meta name="theme-color" content="#0E0A0B">
   <meta name="color-scheme" content="dark light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,66 +14,68 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
   <title>Comic Writing Room</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0707'/%3E%3Cpath d='M18.2 7.2a7.6 7.6 0 1 0 0 16.1 6.4 6.4 0 1 1 0-16.1z' fill='%23e6d5be'/%3E%3C/svg%3E">
+  <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml">
   <style>
-:root {
-  --bg: #0a0707;
-  --bg-deep: #060404;
-  --bg-side: #100b0b;
-  --bg-header: #110c0c;
-  --surface: #161010;
-  --surface-2: #1c1414;
-  --input: #1a1212;
-  --text: #f0e6d8;
-  --text-soft: #d4c8b8;
-  --muted: #8d7f74;
-  --border: #2a1c1c;
-  --border-strong: #4a2a24;
-  --blood: #9c1c1c;
-  --blood-hot: #c42a22;
-  --ember: #e0622c;
-  --ember-soft: rgba(224, 98, 44, 0.16);
-  --moon: #e6d5be;
-  --moon-dim: #b9a894;
-  --focus-ring: #e0622c;
-  --danger: #e07a70;
-  --danger-bg: #3a1a18;
-  --saved: #c4a06a;
-  --good: #93c49b;
-  --vignette: rgba(0, 0, 0, 0.62);
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas:#0E0A0B; --bg-sidebar:#130E0F; --bg-surface:#1A1314; --bg-raised:#241A1B; --bg-input:#171112;
+  --text-primary:#F2E9DC; --text-secondary:#CFC2B2; --text-muted:#A39587;
+  --accent:#E8743B; --on-accent:#1A0F0B; --accent-soft:rgba(232,116,59,.16);
+  --link:#F0A070; --moon:#E6D5BE;
+  --border-subtle:#2E2224; --border-strong:#94695F; --focus:#F0A070;
+  --danger:#F08A80; --danger-fill:#C4382F; --on-danger:#FFFFFF;
+  --success:#8FCB9B; --warning:#D2B27A;
+  --shadow-1:0 1px 2px rgba(0,0,0,.40);
+  --shadow-2:0 6px 16px rgba(0,0,0,.45);
+  --shadow-3:0 18px 40px rgba(0,0,0,.55);
+  --vignette: transparent;
+  --bg: var(--bg-canvas);
+  --bg-deep: var(--bg-canvas);
+  --bg-side: var(--bg-sidebar);
+  --bg-header: var(--bg-sidebar);
+  --surface: var(--bg-surface);
+  --surface-2: var(--bg-raised);
+  --input: var(--bg-input);
+  --text: var(--text-primary);
+  --text-soft: var(--text-secondary);
+  --muted: var(--text-muted);
+  --border: var(--border-subtle);
+  --blood: var(--danger-fill);
+  --blood-hot: var(--accent);
+  --ember: var(--accent);
+  --ember-soft: var(--accent-soft);
+  --moon-dim: var(--text-secondary);
+  --focus-ring: var(--focus);
+  --danger-bg: rgba(196,56,47,.18);
+  --saved: var(--success);
+  --good: var(--success);
+  --shadow: var(--shadow-2);
   --radius: 12px;
-  --display: Palatino, "Palatino Linotype", "Book Antiqua", "Times New Roman", Georgia, serif;
-  --ui: "Segoe UI", "Franklin Gothic Medium", "Arial Narrow", system-ui, sans-serif;
-  --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
+  --font-ui: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Hebrew", "Arial Hebrew", sans-serif;
+  --font-serif: ui-serif, "New York", "Iowan Old Style", Palatino, Georgia, "Noto Serif Hebrew", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --display: var(--font-serif);
+  --ui: var(--font-ui);
+  --body: var(--font-ui);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+  --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px;
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px; --radius-pill:999px;
+  --sidebar-w:248px; --editor-max:680px; --touch-min:44px;
 }
 
 [data-theme="light"] {
-  --bg: #efe4cf;
-  --bg-deep: #e6d6bb;
-  --bg-side: #e7d7be;
-  --bg-header: #eadcc4;
-  --surface: #f7ecda;
-  --surface-2: #fff6e6;
-  --input: #fffaf0;
-  --text: #1a120f;
-  --text-soft: #3a2c26;
-  --muted: #6d5b50;
-  --border: #d2bea2;
-  --border-strong: #b78d6a;
-  --blood: #8b1515;
-  --blood-hot: #b11c16;
-  --ember: #a33b12;
-  --ember-soft: rgba(163, 59, 18, 0.12);
-  --moon: #3a2c26;
-  --moon-dim: #6a584c;
-  --focus-ring: #a33b12;
-  --danger: #9b1d16;
-  --danger-bg: #f0d4c8;
-  --saved: #7a5a28;
-  --good: #2f6f45;
-  --vignette: rgba(80, 40, 20, 0.18);
-  --shadow: 0 18px 50px rgba(60, 30, 10, 0.16);
+  color-scheme: light;
+  --bg-canvas:#F4EBDB; --bg-sidebar:#EBDFC9; --bg-surface:#FBF5E9; --bg-raised:#FFFBF2; --bg-input:#FFFDF7;
+  --text-primary:#1C1411; --text-secondary:#43342C; --text-muted:#675548;
+  --accent:#A33B12; --on-accent:#FFFFFF; --accent-soft:rgba(163,59,18,.10);
+  --link:#8A3010; --moon:#3A2C26;
+  --border-subtle:#D6C4A8; --border-strong:#8F6F55; --focus:#A33B12;
+  --danger:#9B1D16; --danger-fill:#9B1D16; --on-danger:#FFFFFF;
+  --success:#2A6840; --warning:#6F5020;
+  --shadow-1:0 1px 2px rgba(60,30,10,.10);
+  --shadow-2:0 6px 16px rgba(60,30,10,.12);
+  --shadow-3:0 18px 40px rgba(60,30,10,.16);
+  --danger-bg: rgba(155,29,22,.10);
 }
 
 * { box-sizing: border-box; }
@@ -1243,7 +1245,323 @@ button, .btn, a.btn { touch-action: manipulation; }
 @media (max-width: 480px) {
   .index-card { width: 100%; min-width: 0; }
   .splash-title { font-size: 1.8rem; }
-  .header-actions { width: 100%; }
+}
+
+/* Midnight Ink. Later rules calm the original room without removing its tools. */
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+}
+body::before,
+body::after { display: none; }
+html.is-ambience body::before,
+html.is-ambience body::after { display: block; }
+html.is-ambience { --vignette: rgba(0, 0, 0, 0.45); }
+
+.header {
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 16px;
+  gap: 0;
+}
+.header::after { display: none; }
+.header-top {
+  min-height: 52px;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.brand { flex: 1; min-width: 0; gap: 10px; }
+.brand h1 {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: 0;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-mark { width: 28px; height: 28px; border-radius: 7px; }
+.toolbar-end { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--success);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.save-pill.is-saving { color: var(--warning); font-weight: 500; }
+.save-pill.is-failed { color: var(--danger); }
+.status {
+  min-height: 36px;
+  padding: 0 0 8px;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--font-ui);
+}
+#goal-fill { background: var(--accent); transition: width 320ms cubic-bezier(.2,0,0,1); }
+.goal-bar { background: var(--bg-input); border-color: var(--border-strong); }
+
+button.btn,
+.entry-actions button,
+.field span,
+.field-label,
+.status,
+.title-card .eyebrow,
+.stamp,
+.mention-menu .kind,
+.panel-card-head h4,
+.splash .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+button.btn {
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+button.btn:hover { background: var(--bg-raised); border-color: var(--border-strong); color: var(--text-primary); }
+button.btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+button.btn-accent:hover { filter: brightness(1.06); color: var(--on-accent); }
+button.btn-icon {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button.btn.is-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.more-wrap { position: relative; }
+.more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 30;
+  min-width: 240px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-2);
+}
+.more-menu.is-open { display: flex; }
+.more-menu > .btn,
+.more-menu .popover-wrap > .btn {
+  width: 100%;
+  text-align: start;
+  background: transparent;
+  border-color: transparent;
+}
+.more-menu .popover {
+  position: static;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.sidebar {
+  width: var(--sidebar-w);
+  flex-basis: var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-subtle);
+}
+.sidebar button {
+  min-height: 36px;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 400;
+}
+.sidebar button:hover { background: var(--accent-soft); color: var(--text-primary); }
+.sidebar button[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+  border-inline-start: 3px solid var(--accent);
+}
+.sidebar .nav-icon { width: 18px; height: 18px; }
+.done-dot.is-on { background: var(--accent); box-shadow: none; }
+.nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(0, 0, 0, 0.45);
+}
+.main { padding: 32px 32px 80px; }
+.panel { max-width: var(--editor-max); }
+.title-card { border-bottom-color: var(--border-subtle); }
+.title-card::after { display: none; }
+.title-card .eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.title-card h2 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+.title-card .prompt {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--text-muted);
+}
+.field span, .field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+input[type="text"],
+textarea,
+select {
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 30px;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--focus);
+  box-shadow: none;
+}
+.page-block, .entry-fields, .dossier, .bestiary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-1);
+}
+.dossier, .bestiary { background: var(--bg-surface); }
+.panel-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow-1);
+}
+.panel-card::before {
+  content: "";
+  inset: auto;
+  top: 0;
+  inset-inline-end: 0;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: linear-gradient(to bottom left, var(--accent) 50%, transparent 50%);
+}
+.panel-card-head h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.splash {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.splash-title {
+  font-family: var(--font-serif);
+  letter-spacing: 0;
+  text-shadow: none;
+  color: var(--text-primary);
+}
+.splash-rule { background: var(--accent); }
+.focus-bar {
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.focus-bar .brand-mini { letter-spacing: 0; color: var(--text-secondary); font-family: var(--font-ui); }
+.modal-box { background: var(--bg-raised); border-radius: 22px; box-shadow: var(--shadow-3); }
+.popover, .mention-menu { background: var(--bg-raised); border-color: var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-2); }
+
+@media (max-width: 899px) {
+  .header, .focus-bar { padding-left: 12px; padding-right: 12px; }
+  .brand-mark { display: none; }
+  .toolbar-end .btn, .save-pill { padding-left: 10px; padding-right: 10px; }
+  .header-top { gap: 6px; }
+  .main { padding: 16px 16px 80px; }
+  .body { flex-direction: column; }
+  .sidebar {
+    position: fixed;
+    z-index: 40;
+    inset: 0 auto 0 0;
+    width: min(320px, 88vw);
+    height: 100%;
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 0;
+    padding: 16px 8px 24px;
+    transform: translateX(-105%);
+    transition: transform 220ms cubic-bezier(.2,0,0,1);
+    background: var(--bg-sidebar);
+    box-shadow: var(--shadow-3);
+  }
+  .sidebar button { width: 100%; min-height: 44px; white-space: normal; margin: 0 0 2px; }
+  .sidebar button[aria-current="page"] { box-shadow: none; }
+  html.is-nav-open .sidebar { transform: none; }
+  html.is-nav-open .nav-backdrop { display: block; }
+  button.btn { min-height: 44px; }
+}
+@media (min-width: 900px) {
+  html.is-nav-collapsed .sidebar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
 }
 
 </style>
@@ -1268,42 +1586,52 @@ button, .btn, a.btn { touch-action: manipulation; }
   </div>
   <div class="mention-menu" id="mention-menu"></div>
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="nav-backdrop" id="nav-backdrop"></div>
   <div class="app">
         <header class="header header-full">
       <div class="header-top">
+        <button type="button" class="btn btn-icon" id="btn-sidebar" aria-label="Sections" title="Sections">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="2" width="5" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4h8M9 9h8M9 14h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#c45c2a" stop-opacity="0.7"/><stop offset="100%" stop-color="#0a0707" stop-opacity="0"/></radialGradient></defs><rect width="32" height="32" rx="6" fill="#0a0707"/><rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#8f1d1d" stroke-width="1.2"/><circle cx="16" cy="16" r="12" fill="url(#g)"/><path d="M18.2 7.2a7.6 7.6 0 1 0 0 16.1 6.4 6.4 0 1 1 0-16.1z" fill="#e6d5be"/></svg>
-          <h1>Comic Writing Room</h1>
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0E0A0B"/><rect x="4.5" y="4.5" width="23" height="23" rx="5" fill="none" stroke="#E8743B" stroke-width="1.6"/><path d="M19 8.2a6.2 6.2 0 1 0 0 13.2 5.2 5.2 0 1 1 0-13.2z" fill="#E6D5BE"/></svg>
+          <h1 id="project-title">Comic Writing Room</h1>
         </div>
-        <div class="header-actions">
-          <button type="button" class="btn" id="btn-sprint">Sprint</button>
-          <button type="button" class="btn" id="btn-focus">Into the Dark</button>
-          <div class="popover-wrap">
-            <button type="button" class="btn" id="btn-aids" data-popover="aids">Type</button>
-            <div class="popover" id="aids-popover">
-              <label class="aid-row"><input type="checkbox" id="chk-para-focus"> Paragraph focus</label>
-              <label class="aid-row"><input type="checkbox" id="chk-typewriter"> Typewriter scroll</label>
-              <p class="hint">Paragraph focus dims every paragraph except the one you are in. Typewriter scroll keeps the current line near the middle.</p>
+        <span id="saved-indicator" class="save-pill">Saved</span>
+        <div class="toolbar-end">
+          <button type="button" class="btn" id="btn-focus" title="Into the Dark">Focus</button>
+          <div class="more-wrap">
+            <button type="button" class="btn" id="btn-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">More</button>
+            <div class="more-menu" id="more-menu">
+              <button type="button" class="btn" id="btn-sprint">Sprint</button>
+              <div class="popover-wrap">
+                <button type="button" class="btn" id="btn-aids" data-popover="aids">Type</button>
+                <div class="popover" id="aids-popover">
+                  <label class="aid-row"><input type="checkbox" id="chk-para-focus"> Paragraph focus</label>
+                  <label class="aid-row"><input type="checkbox" id="chk-typewriter"> Typewriter scroll</label>
+                  <p class="hint">Paragraph focus dims every paragraph except the one you are in. Typewriter scroll keeps the current line near the middle.</p>
+                </div>
+              </div>
+              <div class="popover-wrap">
+                <button type="button" class="btn" id="btn-soundscape" data-popover="soundscape">Soundscape</button>
+                <div class="popover" id="soundscape-popover">
+                  <label class="aid-row"><input type="checkbox" id="chk-soundscape"> Ambient sound</label>
+                  <p class="hint">Rain, wind, and a low drone. Off until you turn it on.</p>
+                  <label class="field"><span>Volume</span><input type="range" id="soundscape-volume" min="0" max="100" value="35"></label>
+                </div>
+              </div>
+              <button type="button" class="btn" id="btn-sound" title="Typewriter sound, off by default">Sound</button>
+              <button type="button" class="btn" id="btn-ambient-menu" title="Fog, grain, and embers. Off until you turn it on.">Ambience</button>
+              <button type="button" class="btn" id="btn-export-json" title="Save a backup file">Export JSON</button>
+              <button type="button" class="btn" id="btn-export-text" title="Export a readable copy">Export text</button>
+              <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
+              <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
+              <button type="button" class="btn" id="theme-toggle">Light</button>
             </div>
           </div>
-          <div class="popover-wrap">
-            <button type="button" class="btn" id="btn-soundscape" data-popover="soundscape">Soundscape</button>
-            <div class="popover" id="soundscape-popover">
-              <label class="aid-row"><input type="checkbox" id="chk-soundscape"> Ambient sound</label>
-              <p class="hint">Rain, wind, and a low drone. Off until you turn it on.</p>
-              <label class="field"><span>Volume</span><input type="range" id="soundscape-volume" min="0" max="100" value="35"></label>
-            </div>
-          </div>
-          <button type="button" class="btn" id="btn-sound" title="Typewriter sound, off by default">Sound</button>
-          <button type="button" class="btn" id="btn-export-json" title="Save a backup file">Export JSON</button>
-          <button type="button" class="btn" id="btn-export-text" title="Export a readable copy">Export text</button>
-          <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
-          <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
-          <button type="button" class="btn" id="theme-toggle">Light</button>
         </div>
       </div>
       <div class="status">
-        <span id="saved-indicator">Saved</span>
         <span id="word-count-current">0 words</span>
         <span id="word-count-total">0 total</span>
         <span id="streak-label">No streak</span>
@@ -1315,7 +1643,7 @@ button, .btn, a.btn { touch-action: manipulation; }
       </div>
     </header>
     <div class="focus-bar" id="focus-bar">
-      <span class="brand-mini">Into the Dark · <span id="focus-section-name">Title &amp; Pitch</span></span>
+      <span class="brand-mini">Focus · <span id="focus-section-name">Title &amp; Pitch</span></span>
       <div class="status">
         <span id="focus-saved">Saved</span>
         <span id="focus-words">0 words</span>
@@ -1324,8 +1652,8 @@ button, .btn, a.btn { touch-action: manipulation; }
       <div class="header-actions">
         <button type="button" class="btn" id="btn-para-focus-focusbar">Paragraph</button>
         <button type="button" class="btn" id="btn-typewriter-focusbar">Typewriter</button>
-        <button type="button" class="btn" id="btn-ambient" title="Fog and embers">Ambient</button>
-        <button type="button" class="btn" id="btn-focus-exit">Leave the dark</button>
+        <button type="button" class="btn" id="btn-ambient" title="Fog, grain, and embers. Off until you turn it on.">Ambience</button>
+        <button type="button" class="btn" id="btn-focus-exit">Exit focus</button>
       </div>
     </div>
     <div class="body">
@@ -1641,7 +1969,7 @@ button, .btn, a.btn { touch-action: manipulation; }
     return {
       dailyGoal: 500,
       sound: false,
-      ambient: true,
+      ambient: false,
       paragraphFocus: false,
       typewriterScroll: false,
       soundscapeOn: false,
@@ -1891,6 +2219,8 @@ button, .btn, a.btn { touch-action: manipulation; }
   function updateWindowTitle() {
     var t = (state.fields.title || '').trim() || 'Comic Writing Room';
     document.title = t;
+    var heading = $('project-title');
+    if (heading) heading.textContent = t;
     if (isDesktop() && window.desktopAPI.setTitle) window.desktopAPI.setTitle(t);
   }
 
@@ -1921,12 +2251,19 @@ button, .btn, a.btn { touch-action: manipulation; }
     }
     SECTIONS.forEach(function (section) {
       var dot = document.querySelector('.sidebar button[data-section="' + section.id + '"] .done-dot');
-      if (dot) dot.classList.toggle('is-on', sectionWordCount(section.id) > 0);
+      if (dot) {
+        var filled = sectionWordCount(section.id) > 0;
+        dot.classList.toggle('is-on', filled);
+        if (filled) dot.setAttribute('aria-label', 'Has writing');
+        else dot.removeAttribute('aria-label');
+      }
     });
     var soundBtn = $('btn-sound');
     if (soundBtn) soundBtn.classList.toggle('is-on', !!state.prefs.sound);
     var ambBtn = $('btn-ambient');
     if (ambBtn) ambBtn.classList.toggle('is-on', !!state.prefs.ambient);
+    var ambMenu = $('btn-ambient-menu');
+    if (ambMenu) ambMenu.classList.toggle('is-on', !!state.prefs.ambient);
     if (typeof syncWriterAidButtons === 'function') syncWriterAidButtons();
   }
 
@@ -1943,17 +2280,17 @@ button, .btn, a.btn { touch-action: manipulation; }
       $('theme-toggle').textContent = 'Light';
     }
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', state.theme === 'light' ? '#efe4cf' : '#0a0707');
+    if (themeMeta) themeMeta.setAttribute('content', state.theme === 'light' ? '#F4EBDB' : '#0E0A0B');
   }
 
   function setSavedLabel(saving) {
     var el = $('saved-indicator');
     if (saving) {
       el.textContent = 'Saving...';
-      el.className = 'is-saving';
+      el.className = 'save-pill is-saving';
     } else {
       el.textContent = 'Saved';
-      el.className = '';
+      el.className = 'save-pill';
     }
     var fs = $('focus-saved');
     if (fs) {
@@ -1976,7 +2313,7 @@ button, .btn, a.btn { touch-action: manipulation; }
             setSavedLabel(false);
           }).catch(function () {
             $('saved-indicator').textContent = 'Save failed';
-            $('saved-indicator').className = '';
+            $('saved-indicator').className = 'save-pill is-failed';
           });
         } else {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(stateForSave()));
@@ -1985,7 +2322,7 @@ button, .btn, a.btn { touch-action: manipulation; }
         }
       } catch (err) {
         $('saved-indicator').textContent = 'Save failed';
-        $('saved-indicator').className = '';
+        $('saved-indicator').className = 'save-pill is-failed';
       }
     };
     if (immediate) run();
@@ -2024,7 +2361,7 @@ button, .btn, a.btn { touch-action: manipulation; }
         var el = $('saved-indicator');
         if (el) {
           el.textContent = 'Save failed';
-          el.className = '';
+          el.className = 'save-pill is-failed';
         }
         return false;
       }
@@ -2137,7 +2474,7 @@ button, .btn, a.btn { touch-action: manipulation; }
     var goal = parseInt(prefs.dailyGoal, 10);
     next.prefs.dailyGoal = isFinite(goal) && goal > 0 ? goal : 500;
     next.prefs.sound = !!prefs.sound;
-    next.prefs.ambient = prefs.ambient !== false;
+    next.prefs.ambient = prefs.ambient === undefined ? false : !!prefs.ambient;
     next.prefs.paragraphFocus = !!prefs.paragraphFocus;
     next.prefs.typewriterScroll = !!prefs.typewriterScroll;
     next.prefs.soundscapeOn = !!prefs.soundscapeOn;
@@ -2881,7 +3218,7 @@ button, .btn, a.btn { touch-action: manipulation; }
   function setFocusMode(on) {
     document.documentElement.classList.toggle('is-focus', !!on);
     $('btn-focus').classList.toggle('is-on', !!on);
-    $('btn-focus').textContent = on ? 'Leave the dark' : 'Into the Dark';
+    $('btn-focus').textContent = on ? 'Exit focus' : 'Focus';
     syncAmbient();
     if (on) setTimeout(function () { autosizeAll(document); }, 40);
   }
@@ -2913,7 +3250,8 @@ button, .btn, a.btn { touch-action: manipulation; }
 
   function syncAmbient() {
     var canvas = $('ambient-canvas');
-    var should = document.documentElement.classList.contains('is-focus') && state.prefs.ambient && !prefersReducedMotion();
+    document.documentElement.classList.toggle('is-ambience', !!(state.prefs && state.prefs.ambient));
+    var should = !!(state.prefs && state.prefs.ambient) && !prefersReducedMotion();
     if (should) {
       canvas.classList.add('is-on');
       startAmbient();
@@ -4232,6 +4570,38 @@ button, .btn, a.btn { touch-action: manipulation; }
       var button = event.target.closest('button[data-section]');
       if (!button) return;
       setSection(button.getAttribute('data-section'));
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        document.documentElement.classList.remove('is-nav-open');
+      }
+    });
+    $('btn-sidebar').addEventListener('click', function () {
+      var root = document.documentElement;
+      if (window.matchMedia('(max-width: 899px)').matches) root.classList.toggle('is-nav-open');
+      else root.classList.toggle('is-nav-collapsed');
+    });
+    var backdrop = $('nav-backdrop');
+    if (backdrop) backdrop.addEventListener('click', function () {
+      document.documentElement.classList.remove('is-nav-open');
+    });
+    $('btn-more').addEventListener('click', function (event) {
+      event.stopPropagation();
+      var menu = $('more-menu');
+      var open = menu.classList.toggle('is-open');
+      $('btn-more').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $('more-menu').addEventListener('click', function (event) {
+      if (event.target.closest('[data-popover]') || event.target.closest('.popover') || event.target.closest('input') || event.target.closest('label')) return;
+      if (event.target.closest('button')) {
+        $('more-menu').classList.remove('is-open');
+        $('btn-more').setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.more-wrap')) return;
+      var menu = $('more-menu');
+      if (menu) menu.classList.remove('is-open');
+      var more = $('btn-more');
+      if (more) more.setAttribute('aria-expanded', 'false');
     });
 
     $('field-title').addEventListener('input', function (event) {
@@ -4292,11 +4662,15 @@ button, .btn, a.btn { touch-action: manipulation; }
       if (state.prefs.sound) ensureAudio();
       persist(true);
     });
-    $('btn-ambient').addEventListener('click', function () {
+    function toggleAmbient() {
       state.prefs.ambient = !state.prefs.ambient;
       persist(true);
       syncAmbient();
-    });
+      updateProgressUI();
+    }
+    $('btn-ambient').addEventListener('click', toggleAmbient);
+    var ambMenu = $('btn-ambient-menu');
+    if (ambMenu) ambMenu.addEventListener('click', toggleAmbient);
     $('btn-sprint').addEventListener('click', offerSprint);
     $('goal-wrap').addEventListener('click', offerGoal);
 
@@ -4411,6 +4785,7 @@ button, .btn, a.btn { touch-action: manipulation; }
       initPhoneViewport();
       bindExitSave();
       updateSaveWarning(true);
+      syncAmbient();
       showSplash();
       if (!window.desktopAPI && !nativeHost() && 'serviceWorker' in navigator && !location.protocol.startsWith('file')) {
         navigator.serviceWorker.register('sw.js').catch(function () {});

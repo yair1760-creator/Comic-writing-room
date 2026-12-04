@@ -21,6 +21,7 @@ cp "$REPO_ROOT/index.html" "$DEST/index.html"
 cp "$REPO_ROOT/manifest.webmanifest" "$DEST/manifest.webmanifest"
 cp "$REPO_ROOT/sw.js" "$DEST/sw.js"
 cp "$REPO_ROOT/icons/"*.png "$DEST/icons/"
+cp "$REPO_ROOT/icons/"*.svg "$DEST/icons/"
 
 test -s "$DEST/index.html"
 grep -q "comic-writing-room-v1" "$DEST/index.html"

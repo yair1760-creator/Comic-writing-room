@@ -9,9 +9,9 @@ import AppKit
 
 /// Dark room color from the website (`#0a0707`). No words are drawn here.
 enum AppChrome {
-    static let red: CGFloat = 10.0 / 255.0
-    static let green: CGFloat = 7.0 / 255.0
-    static let blue: CGFloat = 7.0 / 255.0
+    static let red: CGFloat = 14.0 / 255.0
+    static let green: CGFloat = 10.0 / 255.0
+    static let blue: CGFloat = 11.0 / 255.0
 
     #if os(iOS)
     static var backgroundColor: UIColor {
@@ -40,6 +40,7 @@ struct WebAppView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .tint(Color.CWR.accent)
         .ignoresSafeArea()
     }
 }
