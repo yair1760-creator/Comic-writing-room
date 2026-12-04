@@ -5,6 +5,7 @@ import json
 import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -158,9 +159,48 @@ def main() -> None:
 
     for path in APPLE.rglob("Contents.json"):
         json.loads(path.read_text())
-    icon = APPLE / "ComicWritingRoom" / "Assets.xcassets" / "AppIcon.appiconset" / "AppIcon.png"
-    if not icon.is_file() or icon.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-        fail("app icon png missing")
+    icon_dir = APPLE / "ComicWritingRoom" / "Assets.xcassets" / "AppIcon.appiconset"
+    icon_catalog = json.loads((icon_dir / "Contents.json").read_text())
+    referenced = []
+    for image in icon_catalog["images"]:
+        name = image.get("filename")
+        if not name:
+            fail("app icon slot has no filename")
+        referenced.append(name)
+        if not (icon_dir / name).is_file():
+            fail(f"app icon slot names a missing file: {name}")
+    on_disk = sorted(path.name for path in icon_dir.iterdir() if path.suffix.lower() == ".png")
+    if sorted(referenced) != on_disk:
+        fail(f"app icon files and slots differ: json={sorted(referenced)} disk={on_disk}")
+    if len(referenced) != len(set(referenced)):
+        fail("an app icon file is assigned more than once")
+    roles = {(image.get("idiom"), image.get("platform"), image.get("size"), image.get("scale")) for image in icon_catalog["images"]}
+    if ("universal", "ios", "1024x1024", None) not in roles:
+        fail("iOS 1024 icon slot missing")
+    if ("mac", None, "1024x1024", "1x") in roles:
+        fail("mac 1024@1x is not a real icon slot")
+    expected_pixels = {
+        "AppIcon.png": (1024, 1024),
+        "AppIcon-dark.png": (1024, 1024),
+        "AppIcon-tinted.png": (1024, 1024),
+        "mac-16.png": (16, 16),
+        "mac-16@2x.png": (32, 32),
+        "mac-32.png": (32, 32),
+        "mac-32@2x.png": (64, 64),
+        "mac-128.png": (128, 128),
+        "mac-128@2x.png": (256, 256),
+        "mac-256.png": (256, 256),
+        "mac-256@2x.png": (512, 512),
+        "mac-512.png": (512, 512),
+        "mac-512@2x.png": (1024, 1024),
+    }
+    for name, (width, height) in expected_pixels.items():
+        data = (icon_dir / name).read_bytes()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            fail(f"{name} is not a png")
+        got = struct.unpack(">II", data[16:24])
+        if got != (width, height):
+            fail(f"{name} is {got[0]}x{got[1]}, expected {width}x{height}")
 
     import xml.etree.ElementTree as ET
 
