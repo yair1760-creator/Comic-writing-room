@@ -224,6 +224,7 @@ def main() -> None:
 
     subprocess.run(["sh", "-n", str(APPLE / "scripts" / "sync-web.sh")], check=True)
     subprocess.run(["node", str(APPLE / "scripts" / "test-web-bridge.mjs")], check=True, cwd=REPO)
+    subprocess.run(["node", str(APPLE / "scripts" / "test-mobile-nav.mjs")], check=True, cwd=REPO)
     subprocess.run([str(APPLE / "scripts" / "sync-web.sh")], check=True, cwd=REPO)
     copied = (APPLE / "build" / "Web" / "index.html").read_text()
     if "comic-writing-room-v1" not in copied or "nativeHost" not in copied:
