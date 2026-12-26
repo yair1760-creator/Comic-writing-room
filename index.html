@@ -1543,6 +1543,7 @@ button:focus-visible {
   <link rel="stylesheet" href="styles/theme-bridge.css">
   <link rel="stylesheet" href="styles/comic-base.css">
   <link rel="stylesheet" href="styles/comic-integrate.css">
+  <link rel="stylesheet" href="styles/guidance.css">
   <script>
     (function () {
       try {
@@ -1651,6 +1652,9 @@ button:focus-visible {
               <button type="button" class="btn" id="btn-import" title="Restore from a backup file">Import</button>
               <input type="file" id="import-file" class="hidden-file" accept=".json,application/json">
               <button type="button" class="btn" id="btn-genre">Genre</button>
+              <button type="button" class="btn" id="btn-settings" aria-label="Settings">Settings</button>
+              <button type="button" class="btn" id="btn-stuck" hidden aria-label="Stuck? Open one question">Stuck?</button>
+              <button type="button" class="btn" id="btn-guide-off" hidden aria-label="Turn off guide">Turn off guide</button>
               <button type="button" class="btn" id="theme-toggle">Light</button>
               <button type="button" class="btn" id="btn-lang" lang="he">עברית</button>
             </div>
@@ -1682,9 +1686,24 @@ button:focus-visible {
         <button type="button" class="btn" id="btn-focus-exit">Exit focus</button>
       </div>
     </div>
+    <div class="guide-strip" id="guide-strip" hidden>
+      <p class="guide-strip-label" id="guide-strip-label">
+        <span class="guide-strip-full">Step 1 of 8 · The idea</span>
+        <span class="guide-strip-short">1/8</span>
+      </p>
+      <button type="button" class="btn" id="guide-next" aria-label="Next step">Next step</button>
+      <button type="button" class="guide-strip-close" id="guide-hide" aria-label="Hide guide for this session">×</button>
+    </div>
     <div class="body">
       <nav class="sidebar" id="section-nav" aria-label="Sections"></nav>
       <main class="main" id="main">
+        <div class="guide-offer" id="guide-offer" hidden>
+          <p>Want a step-by-step path from idea to script?</p>
+          <div class="guide-offer-actions">
+            <button type="button" class="btn" id="guide-offer-yes" aria-label="Guide me">Guide me</button>
+            <button type="button" class="btn" id="guide-offer-no" aria-label="I'll explore">I'll explore</button>
+          </div>
+        </div>
         <section class="panel" id="panel-titlePitch">
           <header class="title-card">
             <p class="eyebrow" dir="auto"></p>
@@ -1861,6 +1880,16 @@ button:focus-visible {
       </div>
     </div>
   </div>
+  <div class="hint-sheet" id="hint-sheet" hidden>
+    <div class="hint-sheet-backdrop" id="hint-sheet-backdrop"></div>
+    <div class="hint-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="hint-sheet-title">
+      <div class="hint-sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="btn hint-sheet-close" id="hint-sheet-close" aria-label="Close help">Close</button>
+      <h3 id="hint-sheet-title">Help</h3>
+      <div id="hint-sheet-body"></div>
+    </div>
+  </div>
+  <div class="term-pop" id="term-pop" role="dialog" aria-label="Term explanation" hidden></div>
   <div class="modal" id="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
     <div class="modal-backdrop" id="modal-backdrop"></div>
     <div class="modal-box">
@@ -1924,7 +1953,7 @@ button:focus-visible {
   var LIST_SCHEMAS = {
     characters: {
       addLabel: 'Add character',
-      empty: 'No entries yet.',
+      empty: 'No characters yet. Add one to keep wants, fears and change in one card.',
       card: 'dossier',
       stamp: 'Dossier',
       fields: [
@@ -1941,7 +1970,7 @@ button:focus-visible {
     },
     creatures: {
       addLabel: 'Add creature',
-      empty: 'No entries yet.',
+      empty: 'No creatures yet. Add one to note what makes it dangerous and what limits it.',
       card: 'bestiary',
       stamp: 'Bestiary',
       fields: [
@@ -1954,7 +1983,7 @@ button:focus-visible {
     },
     locations: {
       addLabel: 'Add location',
-      empty: 'No entries yet.',
+      empty: 'No locations yet. Add a place and what a stranger would notice first.',
       card: 'dossier',
       stamp: 'Place',
       fields: [
@@ -1965,7 +1994,7 @@ button:focus-visible {
     },
     issues: {
       addLabel: 'Add issue',
-      empty: 'No entries yet.',
+      empty: 'No issues yet. Add one to group your beats and pages.',
       nameKey: 'title',
       card: '',
       stamp: '',
@@ -1977,7 +2006,7 @@ button:focus-visible {
     },
     plotBeats: {
       addLabel: 'Add plot beat',
-      empty: 'No entries yet.',
+      empty: 'No beats yet. Add one, or start from a structure.',
       nameKey: 'title',
       card: '',
       stamp: 'Beat',
@@ -2822,7 +2851,7 @@ button:focus-visible {
     if (!state.pages.length) {
       if (panel) panel.classList.add('is-empty');
       root.appendChild(emptyFigure('page'));
-      root.appendChild(el('p', { className: 'empty', text: 'No entries yet.' }));
+      root.appendChild(el('p', { className: 'empty', text: 'No pages yet. Add a page, then add panels to it.' }));
       root.appendChild(el('div', { className: 'list-toolbar' }, [
         el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add-page', text: 'Add page' })
       ]));
@@ -5082,6 +5111,2095 @@ button:focus-visible {
       }
     }, true);
   }
+
+
+  /* ---- story guidance: questions, structure, never story text ---- */
+  var GUIDE_OFFER_KEY = 'comic-writing-room-guide-offer';
+  var GUIDE_HIDE_KEY = 'comic-writing-room-guide-hidden';
+  var hintSurface = null;
+  var templateUndo = null;
+  var stuckIndex = 0;
+
+  var GUIDE_STEPS = [
+    { id: 'idea', label: 'The idea', sections: ['titlePitch', 'scratchpad'] },
+    { id: 'heart', label: 'The heart', sections: ['theme'] },
+    { id: 'world', label: 'The world', sections: ['worldRules', 'locations', 'creatures', 'factions'] },
+    { id: 'characters', label: 'Characters', sections: ['characters'] },
+    { id: 'structure', label: 'Structure', sections: ['plotOutline'] },
+    { id: 'chapters', label: 'Chapters', sections: ['issues', 'corkboard'] },
+    { id: 'script', label: 'The script', sections: ['script'] },
+    { id: 'check', label: 'Check', sections: ['dialogueNotes', 'artNotes', 'moodBoard'] }
+  ];
+
+  var TERMS = {
+    Pitch: 'A pitch is the whole story in one or two sentences: who wants what, and what stands in the way.',
+    Theme: 'Theme is the question the story keeps asking, not a slogan you have to answer in the first scene.',
+    Arc: 'An arc is how a character changes, or refuses to change, from the first page to the last.',
+    'Plot beats': 'Plot beats are the turning points of the story, each one a step you fill in your own words.'
+  };
+
+  var HINTS = {
+    title: 'What is this comic called?',
+    pitch: 'Who wants what, and what stands in the way?',
+    theme: 'What question does this story keep asking?',
+    worldRules: 'Which rule cannot be broken, and which can?',
+    factions: 'What does this group protect, and at what cost?',
+    plotOutline: 'What changes from the first page to the last?',
+    dialogueNotes: 'What is left unsaid?',
+    artNotes: 'What should the eye land on first?',
+    scratchpad: 'What idea is still unfinished?',
+    name: 'What do you call them?',
+    role: 'What part do they play?',
+    appearance: 'What would someone notice first?',
+    personality: 'How do they act under pressure?',
+    wants: 'What do they want?',
+    fears: 'What are they afraid to lose?',
+    backstory: 'What came before this story?',
+    arc: 'How might they change?',
+    notes: 'What else should stay in view?',
+    description: 'What would a stranger notice first?',
+    abilities: 'What can they do?',
+    weakness: 'What limits them?',
+    titleIssue: 'What is this chapter called?',
+    summary: 'What turns at the end of this chapter?',
+    beatTitle: 'What is this beat called?',
+    beatSummary: 'What changes in this beat?',
+    panelDescription: 'What do we see?',
+    panelDialogue: 'What is said?',
+    caption: 'What does the caption add?',
+    pageTitle: 'What is this page called?',
+    pageGoal: 'What should this page do?',
+    turnNote: 'What will the reader see after the turn?',
+    need: 'What do they need, apart from what they want?',
+    lie: 'What false belief do they hold?',
+    wound: 'What hurt still shapes them?',
+    arcStart: 'How do they see the world at the start?',
+    arcBreak: 'What event shakes that view?',
+    arcEnd: 'What do they choose at the end?',
+    interviewFear: 'What do they fear most?',
+    interviewUnforgive: 'What would they not forgive?',
+    interviewHide: 'What are they hiding?',
+    sceneGoal: 'What does someone want here?',
+    sceneConflict: 'What stands in the way?',
+    sceneDisaster: 'How does this beat end?',
+    sequelReaction: 'How do they react?',
+    sequelDilemma: 'What choice is left?',
+    sequelDecision: 'What do they decide?',
+    plotline: 'Which plot line is this?',
+    storyRole: 'What part does this play in the story?',
+    moodCaption: 'Why does this image matter?',
+    moodBelongs: 'Which scene or character is this for?'
+  };
+
+  var SECTION_HELP = {
+    titlePitch: {
+      title: 'Title and pitch',
+      body: 'A pitch names who wants what, what stands in the way, and what is at stake. Keep it short enough to say in one breath.',
+      questions: ['What is special about this world?', 'What feeling should stay with the reader?', 'Why does this happen now?']
+    },
+    theme: {
+      title: 'Theme',
+      body: 'Theme is the question the work keeps asking. It helps you decide what belongs later.',
+      questions: ['What does the hero believe at the start?', 'What do they understand by the end?']
+    },
+    worldRules: {
+      title: 'World and rules',
+      body: 'Rules give the world a cost. Note which ones cannot break, and who pays when they do.',
+      questions: ['What is the price of breaking a rule?', 'Who makes the rules?', 'Who gains from them?']
+    },
+    locations: {
+      title: 'Locations',
+      body: 'A place is easier to draw when you know what a stranger would notice, and what the place does in the story.',
+      questions: ['What do you hear here?', 'What do you smell?', 'How does the light fall?', 'What happened here before?']
+    },
+    characters: {
+      title: 'Characters',
+      body: 'Start with what they want and what they fear. Go deeper only if you want need, the lie, the wound, and the arc.',
+      questions: ['Why now?', 'What would they give up?', 'Who wants the opposite?']
+    },
+    creatures: {
+      title: 'Creatures',
+      body: 'Danger is clearer when you also know the limit, and the part the creature plays.',
+      questions: ['What makes them dangerous?', 'What limits them?', 'What do they want from the cast?']
+    },
+    factions: {
+      title: 'Factions',
+      body: 'A group is a set of people protecting something, usually at a cost.',
+      questions: ['Who belongs?', 'What will they not give up?', 'Which character is tied to them?']
+    },
+    plotOutline: {
+      title: 'Plot outline',
+      body: 'Plot beats are empty turning points. A template only adds titles and questions. You write the story.',
+      questions: ['Where is there no way back?', 'What is the lowest moment?', 'How does it end?']
+    },
+    issues: {
+      title: 'Issues and chapters',
+      body: 'Each chapter can turn at the end, so the reader wants the next page.',
+      questions: ['What does the reader want to know at the end?', 'What changed since the chapter began?']
+    },
+    corkboard: {
+      title: 'Corkboard',
+      body: 'Move the cards until the shape of the work is easy to see. Chapters and beats stay on their own rails.',
+      questions: ['Does a beat have no chapter yet?', 'Does a chapter have no turn?']
+    },
+    script: {
+      title: 'Page and panel script',
+      body: 'Odd pages sit on the right. A reveal often lands after a page turn. Many small panels speed up; few large panels slow down.',
+      questions: ['What does this panel show that words cannot?', 'Can a panel stay silent?', 'Where does the page turn fall?']
+    },
+    dialogueNotes: {
+      title: 'Dialogue',
+      body: 'A balloon is a pause. If the drawing already shows the feeling, the words can carry what is not seen.',
+      questions: ['Does each voice sound different?', 'Is there a panel where silence is better?']
+    },
+    artNotes: {
+      title: 'Art notes',
+      body: 'Say where the eye should land first, and what the drawing must make clear.',
+      questions: ['What must be readable at a glance?', 'What can stay in shadow?']
+    },
+    moodBoard: {
+      title: 'Mood board',
+      body: 'Images you chose can hold the mood. A caption can say why an image matters, in your words.',
+      questions: ['What in this image do you want to keep?', 'Which scene does it belong to?']
+    },
+    scratchpad: {
+      title: 'Scratchpad',
+      body: 'Write freely. Nothing here has to stay. Use Stuck? if you want a question, not a sentence to paste.',
+      questions: ['What if the first idea is wrong?', 'What image will not leave you?']
+    }
+  };
+
+  var STUCK = {
+    titlePitch: ['What if the hero fails in the first scene?', 'Who wants the opposite of the pitch?', 'What would make this story impossible to ignore?'],
+    theme: ['What if the story asked the opposite question?', 'Where does the theme show up without being said?'],
+    worldRules: ['What if one rule stopped working?', 'Who is punished for keeping the rule?'],
+    locations: ['What sound would prove this place is real?', 'What if the scene happened somewhere worse?'],
+    characters: ['What if this character is wrong about what they want?', 'What would they never say out loud?'],
+    creatures: ['What if the creature is afraid too?', 'What happens if its weakness is kindness?'],
+    factions: ['What if the group is protecting the wrong thing?', 'Who inside the group disagrees?'],
+    plotOutline: ['What if the secret comes out early?', 'What if the hero refuses the call?'],
+    issues: ['What if this chapter ended one beat sooner?', 'What does the last panel of the chapter hide?'],
+    corkboard: ['Which card feels out of order?', 'Which beat has no consequence yet?'],
+    script: ['What if this page had no dialogue?', 'What if the scene started in the middle of the action?', 'Write the loser\'s view of this page, in your own notes.'],
+    dialogueNotes: ['What is the character not saying?', 'Which word would only this person use?'],
+    artNotes: ['What should the reader see before they read?', 'What can the drawing say without a caption?'],
+    moodBoard: ['What feeling should the next page keep?', 'Which image no longer belongs?'],
+    scratchpad: ['What if the opposite happened?', 'What constraint would force a new choice?']
+  };
+
+  var TEMPLATES = {
+    threeAct: {
+      label: 'Three-act',
+      beats: [
+        ['Opening', 'What is ordinary before the story turns?', 'Act 1'],
+        ['Inciting turn', 'What breaks the ordinary?', 'Act 1'],
+        ['First pinch', 'What raises the cost?', 'Act 2'],
+        ['Midpoint', 'What changes the goal?', 'Act 2'],
+        ['Crisis', 'Where is there no way back?', 'Act 2'],
+        ['Climax', 'What choice ends the fight?', 'Act 3'],
+        ['Close', 'What is different on the last page?', 'Act 3']
+      ]
+    },
+    saveTheCat: {
+      label: 'Save the Cat',
+      beats: [
+        ['Opening image', 'What picture starts the story?', 'Act 1'],
+        ['Theme stated', 'Where is the question first heard?', 'Act 1'],
+        ['Setup', 'What must the reader know?', 'Act 1'],
+        ['Catalyst', 'What kicks the story into motion?', 'Act 1'],
+        ['Debate', 'What holds the hero back?', 'Act 1'],
+        ['Break into two', 'What choice enters the new world?', 'Act 1'],
+        ['B story', 'Which other bond carries the theme?', 'Act 2'],
+        ['Fun and games', 'What is the promise of the premise?', 'Act 2'],
+        ['Midpoint', 'What raises the stakes?', 'Act 2'],
+        ['Bad guys close in', 'What pressure grows?', 'Act 2'],
+        ['All is lost', 'What is the lowest moment?', 'Act 2'],
+        ['Dark night', 'What does the hero sit with?', 'Act 2'],
+        ['Break into three', 'What new idea opens the end?', 'Act 3'],
+        ['Finale', 'How is the problem faced?', 'Act 3'],
+        ['Final image', 'What picture closes the story?', 'Act 3']
+      ]
+    },
+    kishotenketsu: {
+      label: 'Kishotenketsu',
+      beats: [
+        ['Ki — introduction', 'What is shown first?'],
+        ['Sho — development', 'What deepens without a fight?'],
+        ['Ten — turn', 'What unexpected turn arrives?'],
+        ['Ketsu — conclusion', 'How do the parts settle?']
+      ]
+    },
+    hero: {
+      label: "Hero's journey",
+      beats: [
+        ['Ordinary world', 'What is home before the call?'],
+        ['Call', 'What summons the hero?'],
+        ['Refusal', 'Why hesitate?'],
+        ['Mentor', 'Who or what prepares them?'],
+        ['Threshold', 'What border do they cross?'],
+        ['Tests', 'What trials follow?'],
+        ['Approach', 'What ordeal is coming?'],
+        ['Ordeal', 'What must be faced?'],
+        ['Reward', 'What is gained?'],
+        ['Road back', 'What pulls them home?'],
+        ['Return', 'How are they changed?']
+      ]
+    }
+  };
+
+  var EXTRA_ITEM = {
+    characters: ['need', 'lie', 'wound', 'arcType', 'arcStart', 'arcBreak', 'arcEnd', 'interviewFear', 'interviewUnforgive', 'interviewHide'],
+    plotBeats: ['beatQuestion', 'sceneGoal', 'sceneConflict', 'sceneDisaster', 'sequelReaction', 'sequelDilemma', 'sequelDecision', 'linkedIssueId', 'issueId', 'linkedPageId', 'plotline', 'act'],
+    locations: ['storyRole'],
+    creatures: ['storyRole'],
+    issues: ['linkedBeatIds']
+  };
+
+  function guidanceLevel() {
+    var g = state.prefs && state.prefs.guidance;
+    if (g === 'off' || g === 'full' || g === 'light') return g;
+    return 'light';
+  }
+  function guidanceOn() { return guidanceLevel() !== 'off'; }
+  function guidanceFull() { return guidanceLevel() === 'full'; }
+  function guidePathOn() { return !!(state.prefs && state.prefs.guidePath); }
+
+  function clipHint(text) {
+    var s = String(text || '');
+    if (s.length <= 70) return s;
+    return s.slice(0, 67) + '...';
+  }
+
+  function hintFor(key, fallback) {
+    if (!guidanceOn()) return fallback;
+    return clipHint(HINTS[key] || fallback);
+  }
+
+  function closeHintSurfaces() {
+    var sheet = $('hint-sheet');
+    var pop = $('term-pop');
+    if (sheet) {
+      sheet.classList.remove('is-open');
+      sheet.hidden = true;
+    }
+    if (pop) {
+      pop.classList.remove('is-open', 'is-sheet');
+      pop.hidden = true;
+      pop.innerHTML = '';
+    }
+    hintSurface = null;
+  }
+
+  function openSheet(title, fill) {
+    closeHintSurfaces();
+    var sheet = $('hint-sheet');
+    var body = $('hint-sheet-body');
+    var heading = $('hint-sheet-title');
+    if (!sheet || !body) return;
+    heading.textContent = title;
+    body.innerHTML = '';
+    fill(body);
+    sheet.hidden = false;
+    sheet.classList.add('is-open');
+    hintSurface = 'sheet';
+    var closeBtn = $('hint-sheet-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function openSectionHelp(sectionId) {
+    var help = SECTION_HELP[sectionId] || SECTION_HELP.titlePitch;
+    openSheet(help.title, function (body) {
+      body.appendChild(el('p', { text: help.body }));
+      var list = el('ul');
+      (help.questions || []).forEach(function (q) {
+        list.appendChild(el('li', { text: q }));
+      });
+      body.appendChild(list);
+    });
+  }
+
+  function openTerm(term, anchor) {
+    closeHintSurfaces();
+    var pop = $('term-pop');
+    if (!pop) return;
+    var mobile = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    pop.innerHTML = '';
+    if (mobile) {
+      pop.classList.add('is-sheet');
+      pop.appendChild(el('div', { className: 'hint-sheet-handle', 'aria-hidden': 'true' }));
+      var close = el('button', { type: 'button', className: 'btn', 'aria-label': 'Close explanation', text: 'Close' });
+      close.addEventListener('click', closeHintSurfaces);
+      pop.appendChild(close);
+    }
+    pop.appendChild(el('p', { text: TERMS[term] || '' }));
+    pop.hidden = false;
+    pop.classList.add('is-open');
+    hintSurface = 'term';
+    if (!mobile && anchor) {
+      var r = anchor.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 292)) + 'px';
+      pop.style.top = Math.min(r.bottom + 6, window.innerHeight - 120) + 'px';
+    }
+    pop.setAttribute('tabindex', '-1');
+    pop.focus();
+  }
+
+  function markTerms(root) {
+    if (!guidanceOn() || !root) return;
+    var seen = {};
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      if (!text || !node.parentNode) return;
+      if (node.parentNode.closest && node.parentNode.closest('textarea, input, .term-hint, .hint-sheet, .term-pop')) return;
+      Object.keys(TERMS).forEach(function (term) {
+        if (seen[term]) return;
+        var i = text.indexOf(term);
+        if (i === -1) return;
+        seen[term] = true;
+        var after = node.splitText(i);
+        after.nodeValue = after.nodeValue.slice(term.length);
+        var btn = el('button', {
+          type: 'button',
+          className: 'term-hint',
+          'aria-label': term + '. Show explanation',
+          text: term
+        });
+        btn.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          openTerm(term, btn);
+        });
+        node.parentNode.insertBefore(btn, after);
+      });
+    });
+  }
+
+  function addSectionHelpButtons() {
+    SECTIONS.forEach(function (section) {
+      var card = document.querySelector('#panel-' + section.id + ' .title-card h2');
+      if (!card || card.querySelector('.section-help')) return;
+      var btn = el('button', {
+        type: 'button',
+        className: 'section-help',
+        'aria-label': 'Help for ' + section.label,
+        text: '?'
+      });
+      btn.hidden = !guidanceOn();
+      btn.addEventListener('click', function () { openSectionHelp(section.id); });
+      card.appendChild(btn);
+    });
+  }
+
+  function applySimplePlaceholders() {
+    var map = {
+      'field-title': ['title', 'Title'],
+      'field-pitch': ['pitch', 'Write here...'],
+      'field-theme': ['theme', 'Write here...'],
+      'field-worldRules': ['worldRules', 'Write here...'],
+      'field-factions': ['factions', 'Write here...'],
+      'field-plotOutline': ['plotOutline', 'Write here...'],
+      'field-dialogueNotes': ['dialogueNotes', 'Write here...'],
+      'field-artNotes': ['artNotes', 'Write here...'],
+      'field-scratchpad': ['scratchpad', 'Write here...']
+    };
+    Object.keys(map).forEach(function (id) {
+      var node = $(id);
+      if (node) node.setAttribute('placeholder', hintFor(map[id][0], map[id][1]));
+    });
+  }
+
+  function stepIndexForSection(sectionId) {
+    var i;
+    for (i = 0; i < GUIDE_STEPS.length; i++) {
+      if (GUIDE_STEPS[i].sections.indexOf(sectionId) !== -1) return i;
+    }
+    return 0;
+  }
+
+  function fieldFilled(value) {
+    return String(value || '').trim().length > 0;
+  }
+
+  function stepProgress(step) {
+    var filled = 0;
+    var total = 0;
+    function add(value) {
+      total += 1;
+      if (fieldFilled(value)) filled += 1;
+    }
+    if (step.id === 'idea') {
+      add(state.fields.title);
+      add(state.fields.pitch);
+      add(state.fields.scratchpad);
+    } else if (step.id === 'heart') add(state.fields.theme);
+    else if (step.id === 'world') {
+      add(state.fields.worldRules);
+      add(state.fields.factions);
+      add((state.locations || []).length ? 'x' : '');
+      add((state.creatures || []).length ? 'x' : '');
+    } else if (step.id === 'characters') {
+      add((state.characters || []).length ? 'x' : '');
+      (state.characters || []).forEach(function (c) { add(c.wants); });
+    } else if (step.id === 'structure') {
+      add(state.fields.plotOutline);
+      add((state.plotBeats || []).length ? 'x' : '');
+    } else if (step.id === 'chapters') add((state.issues || []).length ? 'x' : '');
+    else if (step.id === 'script') add((state.pages || []).length ? 'x' : '');
+    else {
+      add(state.fields.dialogueNotes);
+      add(state.fields.artNotes);
+    }
+    return { filled: filled, total: total };
+  }
+
+  function syncGuideStrip() {
+    var strip = $('guide-strip');
+    if (!strip) return;
+    var hiddenSession = false;
+    try { hiddenSession = sessionStorage.getItem(GUIDE_HIDE_KEY) === '1'; } catch (err) {}
+    var on = guidePathOn() && guidanceFull() && !hiddenSession;
+    strip.hidden = !on;
+    strip.classList.toggle('is-on', on);
+    var offBtn = $('btn-guide-off');
+    if (offBtn) offBtn.hidden = !guidePathOn();
+    var stuckBtn = $('btn-stuck');
+    if (stuckBtn) stuckBtn.hidden = !guidanceFull();
+    if (!on) return;
+    var idx = stepIndexForSection(state.activeSection);
+    var step = GUIDE_STEPS[idx];
+    var prog = stepProgress(step);
+    var full = strip.querySelector('.guide-strip-full');
+    var short = strip.querySelector('.guide-strip-short');
+    if (full) full.textContent = 'Step ' + (idx + 1) + ' of 8 · ' + step.label + ' · ' + prog.filled + '/' + prog.total;
+    if (short) short.textContent = (idx + 1) + '/8';
+  }
+
+  function firstEmptyField(root) {
+    var nodes = (root || document).querySelectorAll('textarea, input[type="text"]');
+    var i;
+    for (i = 0; i < nodes.length; i++) {
+      if (!String(nodes[i].value || '').trim() && nodes[i].offsetParent !== null) return nodes[i];
+    }
+    return nodes[0] || null;
+  }
+
+  function goNextStep() {
+    var idx = stepIndexForSection(state.activeSection);
+    var next = GUIDE_STEPS[Math.min(idx + 1, GUIDE_STEPS.length - 1)];
+    setSection(next.sections[0]);
+    setTimeout(function () {
+      var panel = $('panel-' + next.sections[0]);
+      var field = firstEmptyField(panel);
+      if (field) field.focus();
+    }, 40);
+  }
+
+  function maybeShowOffer() {
+    var card = $('guide-offer');
+    if (!card) return;
+    var seen = '';
+    try { seen = localStorage.getItem(GUIDE_OFFER_KEY) || ''; } catch (err) {}
+    card.hidden = !!seen;
+  }
+
+  function rememberOffer(choice) {
+    try { localStorage.setItem(GUIDE_OFFER_KEY, choice); } catch (err) {}
+    var card = $('guide-offer');
+    if (card) card.hidden = true;
+    if (choice === 'guide') {
+      state.prefs.guidance = 'full';
+      state.prefs.guidePath = true;
+      persist(true);
+      applyGuidanceChrome();
+    }
+  }
+
+  function applyGuidanceChrome() {
+    document.documentElement.setAttribute('data-guidance', guidanceLevel());
+    applySimplePlaceholders();
+    addSectionHelpButtons();
+    document.querySelectorAll('.section-help').forEach(function (btn) {
+      btn.hidden = !guidanceOn();
+    });
+    syncGuideStrip();
+    maybeShowOffer();
+    var panel = document.querySelector('.panel.is-active');
+    if (panel) markTerms(panel);
+  }
+
+  function deeperOpen(id) {
+    if (!state.ui) state.ui = emptyUi();
+    if (!state.ui.deeperById) state.ui.deeperById = {};
+    return !!state.ui.deeperById[id];
+  }
+
+  function setDeeper(id, on) {
+    if (!state.ui) state.ui = emptyUi();
+    if (!state.ui.deeperById) state.ui.deeperById = {};
+    state.ui.deeperById[id] = !!on;
+    persist(true);
+  }
+
+  function appendField(wrap, item, key, label, hintKey, listName) {
+    var field = { key: key, label: label, type: key === 'arcType' ? 'input' : 'textarea', placeholder: hintFor(hintKey || key, label) };
+    if (key === 'arcType') {
+      var lab = el('label', { className: 'field' }, [el('span', { text: label })]);
+      var sel = el('select', { 'data-field': key, 'data-role': 'item-field', 'aria-label': label });
+      [['', 'Choose an arc type'], ['positive', 'Positive — leaves the lie'], ['negative', 'Negative — holds the lie'], ['flat', 'Flat — keeps the truth']].forEach(function (pair) {
+        var opt = el('option', { value: pair[0], text: pair[1] });
+        sel.appendChild(opt);
+      });
+      sel.value = item[key] || '';
+      lab.appendChild(sel);
+      wrap.appendChild(lab);
+      return;
+    }
+    wrap.appendChild(fieldControl(field, item[key], { 'data-field': key, 'data-role': 'item-field' }));
+  }
+
+  function enhanceCharacterCard() {
+    if (!guidanceFull()) return;
+    var wrap = document.querySelector('#list-characters .entry-fields');
+    if (!wrap) return;
+    var id = wrap.getAttribute('data-id');
+    var item = state.characters[findIndex(state.characters, id)];
+    if (!item) return;
+    var open = deeperOpen(id);
+    var btn = el('button', {
+      type: 'button',
+      className: 'disclose-row',
+      'aria-expanded': open ? 'true' : 'false',
+      'aria-label': 'Go deeper',
+      text: open ? 'Go deeper ▾' : 'Go deeper ▸'
+    });
+    btn.addEventListener('click', function () {
+      setDeeper(id, !deeperOpen(id));
+      renderList('characters');
+    });
+    wrap.appendChild(btn);
+    var body = el('div', { className: 'disclose-body' });
+    if (!open) body.hidden = true;
+    appendField(body, item, 'need', 'Need', 'need');
+    appendField(body, item, 'lie', 'The lie', 'lie');
+    appendField(body, item, 'wound', 'Wound', 'wound');
+    appendField(body, item, 'arcType', 'Arc type', 'arcType');
+    appendField(body, item, 'arcStart', 'Arc · start', 'arcStart');
+    appendField(body, item, 'arcBreak', 'Arc · what breaks them', 'arcBreak');
+    appendField(body, item, 'arcEnd', 'Arc · end', 'arcEnd');
+    appendField(body, item, 'interviewFear', 'Interview · fear', 'interviewFear');
+    appendField(body, item, 'interviewUnforgive', 'Interview · will not forgive', 'interviewUnforgive');
+    appendField(body, item, 'interviewHide', 'Interview · hiding', 'interviewHide');
+    wrap.appendChild(body);
+    var appear = characterAppearances(item);
+    if (appear) wrap.appendChild(el('p', { className: 'dialogue-count', text: appear }));
+    autosizeAll(wrap);
+  }
+
+  function characterAppearances(item) {
+    var name = (item.name || '').trim();
+    if (!name) return '';
+    var hits = [];
+    (state.pages || []).forEach(function (page, i) {
+      var blob = (page.title || '') + ' ' + (page.goal || '');
+      (page.panels || []).forEach(function (p) {
+        blob += ' ' + (p.description || '') + ' ' + (p.dialogue || '') + ' ' + (p.caption || '');
+      });
+      if (blob.indexOf(name) !== -1) hits.push('page ' + (i + 1));
+    });
+    if (!hits.length) return '';
+    return 'Named on ' + hits.join(', ');
+  }
+
+  function enhanceBeatCard() {
+    if (!guidanceFull()) return;
+    var wrap = document.querySelector('#list-plotBeats .entry-fields');
+    if (!wrap) return;
+    var id = wrap.getAttribute('data-id');
+    var item = state.plotBeats[findIndex(state.plotBeats, id)];
+    if (!item) return;
+    if (item.beatQuestion) {
+      var summary = wrap.querySelector('[data-field="summary"]');
+      if (summary) summary.setAttribute('placeholder', clipHint(item.beatQuestion));
+    }
+    var open = deeperOpen('beat-' + id);
+    var btn = el('button', {
+      type: 'button',
+      className: 'disclose-row',
+      'aria-expanded': open ? 'true' : 'false',
+      'aria-label': 'Scene and sequel',
+      text: open ? 'Scene and sequel ▾' : 'Scene and sequel ▸'
+    });
+    btn.addEventListener('click', function () {
+      setDeeper('beat-' + id, !deeperOpen('beat-' + id));
+      renderPlotBeats();
+    });
+    wrap.appendChild(btn);
+    var body = el('div', { className: 'disclose-body' });
+    if (!open) body.hidden = true;
+    appendField(body, item, 'sceneGoal', 'Goal', 'sceneGoal');
+    appendField(body, item, 'sceneConflict', 'Conflict', 'sceneConflict');
+    appendField(body, item, 'sceneDisaster', 'Disaster', 'sceneDisaster');
+    appendField(body, item, 'sequelReaction', 'Reaction', 'sequelReaction');
+    appendField(body, item, 'sequelDilemma', 'Dilemma', 'sequelDilemma');
+    appendField(body, item, 'sequelDecision', 'Decision', 'sequelDecision');
+    appendField(body, item, 'plotline', 'Plot line', 'plotline');
+    var issueLab = el('label', { className: 'field' }, [el('span', { text: 'Chapter' })]);
+    var issueSel = el('select', { 'data-field': 'linkedIssueId', 'aria-label': 'Linked chapter' });
+    issueSel.appendChild(el('option', { value: '', text: 'No chapter yet' }));
+    (state.issues || []).forEach(function (issue) {
+      issueSel.appendChild(el('option', { value: issue.id, text: issue.title || 'Untitled' }));
+    });
+    issueSel.value = item.linkedIssueId || '';
+    issueLab.appendChild(issueSel);
+    body.appendChild(issueLab);
+    var pageLab = el('label', { className: 'field' }, [el('span', { text: 'Page' })]);
+    var pageSel = el('select', { 'data-field': 'linkedPageId', 'aria-label': 'Linked page' });
+    pageSel.appendChild(el('option', { value: '', text: 'No page yet' }));
+    (state.pages || []).forEach(function (page, i) {
+      pageSel.appendChild(el('option', { value: page.id, text: 'Page ' + (i + 1) }));
+    });
+    pageSel.value = item.linkedPageId || '';
+    pageLab.appendChild(pageSel);
+    body.appendChild(pageLab);
+    wrap.appendChild(body);
+    autosizeAll(wrap);
+  }
+
+  function enhanceSimpleLists() {
+    if (!guidanceFull()) return;
+    ['locations', 'creatures'].forEach(function (listName) {
+      var wrap = document.querySelector('#list-' + listName + ' .entry-fields');
+      if (!wrap) return;
+      var item = state[listName][findIndex(state[listName], wrap.getAttribute('data-id'))];
+      if (!item) return;
+      appendField(wrap, item, 'storyRole', 'Story role', 'storyRole');
+    });
+  }
+
+  function addTemplateButton() {
+    if (!guidanceFull()) return;
+    var bar = document.querySelector('#list-plotBeats .list-toolbar');
+    if (!bar || bar.querySelector('[data-action="add-template"]')) return;
+    var btn = el('button', {
+      type: 'button',
+      className: 'btn',
+      'data-action': 'add-template',
+      'aria-label': 'Start from a structure',
+      text: 'Start from a structure'
+    });
+    bar.appendChild(btn);
+  }
+
+  function previewTemplate(key) {
+    var spec = TEMPLATES[key];
+    if (!spec) return;
+    openSheet(spec.label, function (body) {
+      body.appendChild(el('p', { text: 'Adds empty cards.' }));
+      var list = el('ul');
+      spec.beats.forEach(function (beat) {
+        list.appendChild(el('li', { text: beat[0] }));
+      });
+      body.appendChild(list);
+      var apply = el('button', { type: 'button', className: 'btn', 'aria-label': 'Add these empty cards', text: 'Add empty cards' });
+      apply.addEventListener('click', function () {
+        applyTemplate(key);
+        closeHintSurfaces();
+      });
+      body.appendChild(apply);
+    });
+  }
+
+  function applyTemplate(key) {
+    var spec = TEMPLATES[key];
+    if (!spec) return;
+    var added = [];
+    spec.beats.forEach(function (beat) {
+      var item = emptyItem('plotBeats');
+      item.title = beat[0];
+      item.beatQuestion = beat[1];
+      item.act = beat[2] || '';
+      state.plotBeats.push(item);
+      added.push(item.id);
+    });
+    if (added.length) state.selected.plotBeats = added[0];
+    templateUndo = added;
+    renderPlotBeats();
+    renderCorkboard();
+    persist(true);
+    showUndoToast('Empty beat cards added.');
+  }
+
+  function showUndoToast(message) {
+    var root = $('toasts');
+    if (!root) return;
+    var node = document.createElement('div');
+    node.className = 'toast is-action';
+    node.appendChild(el('span', { text: message }));
+    var undo = el('button', { type: 'button', className: 'btn', 'aria-label': 'Undo template', text: 'Undo' });
+    undo.addEventListener('click', function () {
+      if (!templateUndo) return;
+      state.plotBeats = state.plotBeats.filter(function (item) {
+        return templateUndo.indexOf(item.id) === -1;
+      });
+      templateUndo = null;
+      renderPlotBeats();
+      renderCorkboard();
+      persist(true);
+      if (node.parentNode) node.parentNode.removeChild(node);
+    });
+    node.appendChild(undo);
+    root.appendChild(node);
+    setTimeout(function () {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    }, 8000);
+  }
+
+  function openTemplatePicker() {
+    openSheet('Start from a structure', function (body) {
+      body.appendChild(el('p', { text: 'Adds empty cards. Existing beats stay, and new cards go at the end.' }));
+      Object.keys(TEMPLATES).forEach(function (key) {
+        var btn = el('button', { type: 'button', className: 'btn', 'aria-label': TEMPLATES[key].label, text: TEMPLATES[key].label });
+        btn.style.display = 'block';
+        btn.style.margin = '0 0 8px';
+        btn.addEventListener('click', function () { previewTemplate(key); });
+        body.appendChild(btn);
+      });
+      var none = el('button', { type: 'button', className: 'btn', 'aria-label': 'Blank', text: 'Blank' });
+      none.addEventListener('click', closeHintSurfaces);
+      body.appendChild(none);
+    });
+  }
+
+  function pageSide(index) {
+    return (index + 1) % 2 === 1 ? 'Right-hand page' : 'Left-hand page';
+  }
+
+  function pacingLine(page) {
+    var n = (page.panels || []).length;
+    if (n <= 1) return n + ' panel. A large panel slows the page.';
+    if (n <= 3) return n + ' panels. A steady pace.';
+    if (n <= 6) return n + ' panels. More panels speed the page.';
+    return n + ' panels. A fast page.';
+  }
+
+  function enhanceScript() {
+    var root = $('list-script');
+    if (!root) return;
+    if (guidanceFull()) {
+      var bar = root.querySelector('.list-toolbar');
+      if (bar && !bar.querySelector('[data-action="read-script"]')) {
+        var read = el('button', { type: 'button', className: 'btn', 'data-action': 'read-script', 'aria-label': 'Reading view', text: 'Reading view' });
+        bar.appendChild(read);
+      }
+    }
+    (state.pages || []).forEach(function (page, pageIndex) {
+      var block = root.querySelector('[data-page-id="' + page.id + '"]');
+      if (!block) return;
+      var head = block.querySelector('.page-head');
+      if (guidanceOn()) {
+        var title = block.querySelector('[data-role="page-title"]');
+        if (title) title.setAttribute('placeholder', hintFor('pageTitle', 'Title'));
+      }
+      (page.panels || []).forEach(function (panel) {
+        var card = block.querySelector('[data-panel-id="' + panel.id + '"]');
+        if (!card) return;
+        var desc = card.querySelector('[data-role="panel-description"]');
+        var dial = card.querySelector('[data-role="panel-dialogue"]');
+        if (desc) desc.setAttribute('placeholder', hintFor('panelDescription', 'What do we see?'));
+        if (dial) dial.setAttribute('placeholder', hintFor('panelDialogue', 'What is said?'));
+      });
+      if (head && !head.querySelector('.page-side-tag')) {
+        head.insertBefore(el('span', { className: 'page-side-tag', text: pageSide(pageIndex) }), head.querySelector('.entry-actions'));
+      }
+      if (!guidanceFull()) return;
+      var pageOpen = deeperOpen('pageopts-' + page.id);
+      var pageBtn = el('button', {
+        type: 'button',
+        className: 'disclose-row',
+        'data-action': 'page-options',
+        'aria-expanded': pageOpen ? 'true' : 'false',
+        'aria-label': 'Page options',
+        text: pageOpen ? 'Page options ▾' : 'Page options ▸'
+      });
+      block.insertBefore(pageBtn, block.querySelector('.panel-card') || block.querySelector('.list-toolbar'));
+      var pageOpts = el('div', { className: 'disclose-body page-options' });
+      if (!pageOpen) pageOpts.hidden = true;
+      var goal = el('label', { className: 'field' }, [el('span', { text: 'Page goal' })]);
+      var goalArea = el('textarea', { className: 'short', dir: 'auto', 'data-role': 'page-goal', placeholder: hintFor('pageGoal', 'What should this page do?') });
+      goalArea.value = page.goal || '';
+      goal.appendChild(goalArea);
+      pageOpts.appendChild(goal);
+      block.insertBefore(pageOpts, pageBtn.nextSibling);
+      (page.panels || []).forEach(function (panel, panelIndex) {
+        var card = block.querySelector('[data-panel-id="' + panel.id + '"]');
+        if (!card) return;
+        var panelOpen = deeperOpen('panelopts-' + panel.id);
+        var panelBtn = el('button', {
+          type: 'button',
+          className: 'disclose-row',
+          'data-action': 'panel-options',
+          'data-panel-options': panel.id,
+          'aria-expanded': panelOpen ? 'true' : 'false',
+          'aria-label': 'Panel options',
+          text: panelOpen ? 'More options ▾' : 'More options ▸'
+        });
+        card.appendChild(panelBtn);
+        var opts = el('div', { className: 'disclose-body panel-options' });
+        if (!panelOpen) opts.hidden = true;
+        opts.appendChild(fieldControl(
+          { key: 'caption', label: 'Caption', type: 'textarea', placeholder: hintFor('caption', 'What does the caption add?') },
+          panel.caption,
+          { 'data-role': 'panel-caption' }
+        ));
+        opts.appendChild(fieldControl(
+          { key: 'sfx', label: 'SFX', type: 'input', placeholder: hintFor('sfx', 'What sound is drawn?') },
+          panel.sfx,
+          { 'data-role': 'panel-sfx' }
+        ));
+        var sizeLab = el('label', { className: 'field' }, [el('span', { text: 'Panel size' })]);
+        var size = el('select', { 'data-role': 'panel-size', 'aria-label': 'Panel size' });
+        [['', 'Not set'], ['small', 'Small'], ['medium', 'Medium'], ['large', 'Large'], ['splash', 'Splash']].forEach(function (pair) {
+          size.appendChild(el('option', { value: pair[0], text: pair[1] }));
+        });
+        size.value = panel.size || '';
+        sizeLab.appendChild(size);
+        opts.appendChild(sizeLab);
+        var trLab = el('label', { className: 'field' }, [el('span', { text: 'Transition' })]);
+        var tr = el('select', { 'data-role': 'panel-transition', 'aria-label': 'Panel transition' });
+        var transitions = [['', 'Not set'], ['moment', 'Moment to moment'], ['action', 'Action to action'], ['subject', 'Subject to subject'], ['scene', 'Scene to scene'], ['aspect', 'Aspect to aspect'], ['nonsequitur', 'Non-sequitur']];
+        if (panelIndex === 0) transitions.push(['pageturn', 'Page turn']);
+        transitions.forEach(function (pair) {
+          tr.appendChild(el('option', { value: pair[0], text: pair[1] }));
+        });
+        tr.value = panel.transition || '';
+        trLab.appendChild(tr);
+        opts.appendChild(trLab);
+        card.appendChild(opts);
+      });
+      autosizeAll(block);
+    });
+  }
+
+  function openPacing(page) {
+    openSheet('Pacing', function (body) {
+      body.appendChild(el('p', { text: pacingLine(page) }));
+      body.appendChild(el('p', { text: 'Odd pages sit on the right. A turn hides the next page until the reader flips.' }));
+    });
+  }
+
+  function openReadingView() {
+    openSheet('Reading view', function (body) {
+      var pages = state.pages || [];
+      if (!pages.length) {
+        body.appendChild(el('p', { text: 'No pages yet.' }));
+        return;
+      }
+      var i;
+      for (i = 0; i < pages.length; i += 2) {
+        var spread = el('div', { className: 'script-spread' });
+        [i, i + 1].forEach(function (idx) {
+          var article = el('article');
+          if (!pages[idx]) {
+            article.appendChild(el('h4', { text: 'Blank' }));
+          } else {
+            article.appendChild(el('h4', { text: 'Page ' + (idx + 1) + ' · ' + pageSide(idx) }));
+            (pages[idx].panels || []).forEach(function (panel, p) {
+              article.appendChild(el('p', { text: 'Panel ' + (p + 1) }));
+              if (panel.description) article.appendChild(el('p', { text: panel.description }));
+              if (panel.caption) article.appendChild(el('p', { text: panel.caption }));
+              if (panel.sfx) article.appendChild(el('p', { text: panel.sfx }));
+              if (panel.dialogue) article.appendChild(el('p', { text: panel.dialogue }));
+            });
+          }
+          spread.appendChild(article);
+        });
+        body.appendChild(spread);
+      }
+    });
+  }
+
+  function storyChecks() {
+    var beats = state.plotBeats || [];
+    var chars = state.characters || [];
+    return [
+      ['Pitch', fieldFilled(state.fields.pitch)],
+      ['Theme', fieldFilled(state.fields.theme)],
+      ['A character with a want', chars.some(function (c) { return fieldFilled(c.wants); })],
+      ['A beat or outline', fieldFilled(state.fields.plotOutline) || beats.length > 0],
+      ['A chapter', (state.issues || []).length > 0],
+      ['A script page', (state.pages || []).length > 0]
+    ];
+  }
+
+  function enhancePlotTools() {
+    if (!guidanceFull()) return;
+    var panel = $('panel-plotOutline');
+    if (!panel) return;
+    var host = $('story-map');
+    if (!host) {
+      host = el('div', { className: 'story-map', id: 'story-map' });
+      panel.appendChild(host);
+    }
+    host.innerHTML = '';
+    var toggle = el('button', { type: 'button', className: 'disclose-row', 'aria-label': 'Story map', text: deeperOpen('story-map') ? 'Story map ▾' : 'Story map ▸' });
+    toggle.addEventListener('click', function () {
+      setDeeper('story-map', !deeperOpen('story-map'));
+      enhancePlotTools();
+    });
+    host.appendChild(toggle);
+    if (deeperOpen('story-map')) {
+      var list = el('ul');
+      storyChecks().forEach(function (row) {
+        list.appendChild(el('li', { text: (row[1] ? 'Present · ' : 'Not yet · ') + row[0] }));
+      });
+      host.appendChild(list);
+    }
+    var gridHost = $('plot-grid-wrap');
+    if (!gridHost) {
+      gridHost = el('div', { className: 'plot-grid-wrap', id: 'plot-grid-wrap' });
+      panel.appendChild(gridHost);
+    }
+    gridHost.innerHTML = '';
+    var gToggle = el('button', { type: 'button', className: 'disclose-row', 'aria-label': 'Plot grid', text: deeperOpen('plot-grid') ? 'Plot grid ▾' : 'Plot grid ▸' });
+    gToggle.addEventListener('click', function () {
+      setDeeper('plot-grid', !deeperOpen('plot-grid'));
+      enhancePlotTools();
+    });
+    gridHost.appendChild(gToggle);
+    if (deeperOpen('plot-grid')) gridHost.appendChild(buildPlotGrid());
+  }
+
+  function buildPlotGrid() {
+    var table = el('table', { className: 'plot-grid' });
+    var lines = [];
+    (state.plotBeats || []).forEach(function (beat) {
+      var line = (beat.plotline || '').trim() || 'Unsorted';
+      if (lines.indexOf(line) === -1) lines.push(line);
+    });
+    if (!lines.length) lines = ['Unsorted'];
+    var head = el('tr');
+    head.appendChild(el('th', { text: 'Beat' }));
+    lines.forEach(function (line) { head.appendChild(el('th', { text: line })); });
+    table.appendChild(head);
+    (state.plotBeats || []).forEach(function (beat) {
+      var tr = el('tr');
+      tr.appendChild(el('td', { text: beat.title || 'Untitled' }));
+      var line = (beat.plotline || '').trim() || 'Unsorted';
+      lines.forEach(function (col) {
+        var cell = el('td', { text: col === line ? (beat.summary || '·') : '' });
+        if (col !== line) cell.className = 'is-empty';
+        tr.appendChild(cell);
+      });
+      table.appendChild(tr);
+    });
+    return table;
+  }
+
+  function enhanceMood() {
+    if (!guidanceFull()) return;
+    (state.moodBoard || []).forEach(function (item) {
+      var tile = document.querySelector('.mood-tile[data-id="' + item.id + '"]');
+      if (!tile || tile.querySelector('.mood-note')) return;
+      var note = el('div', { className: 'mood-note' });
+      var cap = el('textarea', { className: 'short', dir: 'auto', 'data-mood-caption': item.id, placeholder: hintFor('moodCaption', 'Caption'), 'aria-label': 'Image caption' });
+      cap.value = item.caption || '';
+      var belongs = el('input', { type: 'text', dir: 'auto', 'data-mood-belongs': item.id, placeholder: hintFor('moodBelongs', 'Scene or character'), 'aria-label': 'Scene or character' });
+      belongs.value = item.belongsTo || '';
+      note.appendChild(cap);
+      note.appendChild(belongs);
+      tile.appendChild(note);
+    });
+  }
+
+  function openStuck() {
+    var pool = STUCK[state.activeSection] || STUCK.scratchpad;
+    stuckIndex = stuckIndex % pool.length;
+    openSheet('Stuck?', function (body) {
+      body.classList.add('stuck-card');
+      body.appendChild(el('p', { text: pool[stuckIndex] }));
+      var row = el('div', { className: 'guide-offer-actions' });
+      var another = el('button', { type: 'button', className: 'btn', 'aria-label': 'Another question', text: 'Another' });
+      another.addEventListener('click', function () {
+        stuckIndex = (stuckIndex + 1) % pool.length;
+        openStuck();
+      });
+      var close = el('button', { type: 'button', className: 'btn', 'aria-label': 'Close', text: 'Close' });
+      close.addEventListener('click', closeHintSurfaces);
+      row.appendChild(another);
+      row.appendChild(close);
+      body.appendChild(row);
+    });
+  }
+
+  function openSettings() {
+    openSheet('Settings', function (body) {
+      body.appendChild(el('p', { text: 'Guidance' }));
+      [['off', 'Off'], ['light', 'Light'], ['full', 'Full']].forEach(function (pair) {
+        var btn = el('button', {
+          type: 'button',
+          className: 'btn' + (guidanceLevel() === pair[0] ? ' is-on' : ''),
+          'aria-label': 'Guidance ' + pair[1],
+          text: pair[1]
+        });
+        btn.style.display = 'block';
+        btn.style.margin = '0 0 8px';
+        btn.addEventListener('click', function () {
+          state.prefs.guidance = pair[0];
+          if (pair[0] !== 'full') state.prefs.guidePath = false;
+          persist(true);
+          applyAll();
+          openSettings();
+        });
+        body.appendChild(btn);
+      });
+      body.appendChild(el('p', { text: 'Light shows placeholder questions and term explanations. Full adds the rest, one tap away.' }));
+      var path = el('button', {
+        type: 'button',
+        className: 'btn' + (guidePathOn() ? ' is-on' : ''),
+        'aria-label': guidePathOn() ? 'Turn off guide path' : 'Turn on guide path',
+        text: guidePathOn() ? 'Guide path on' : 'Guide path off'
+      });
+      path.addEventListener('click', function () {
+        state.prefs.guidePath = !guidePathOn();
+        if (state.prefs.guidePath) state.prefs.guidance = 'full';
+        persist(true);
+        applyAll();
+        openSettings();
+      });
+      body.appendChild(path);
+    });
+  }
+
+  function copyExtras(listName, raw, item) {
+    (EXTRA_ITEM[listName] || []).forEach(function (key) {
+      item[key] = asString(raw && raw[key]);
+    });
+  }
+
+  var _emptyState = emptyState;
+  emptyState = function () {
+    var next = _emptyState();
+    next.prefs.guidance = 'light';
+    next.prefs.guidePath = false;
+    next.ui.deeperById = {};
+    return next;
+  };
+
+  var _emptyItem = emptyItem;
+  emptyItem = function (listName) {
+    var item = _emptyItem(listName);
+    (EXTRA_ITEM[listName] || []).forEach(function (key) { item[key] = ''; });
+    return item;
+  };
+
+  var _emptyPanel = emptyPanel;
+  emptyPanel = function () {
+    var panel = _emptyPanel();
+    panel.caption = '';
+    panel.size = '';
+    panel.transition = '';
+    panel.sfx = '';
+    return panel;
+  };
+
+  var _emptyPage = emptyPage;
+  emptyPage = function () {
+    var page = _emptyPage();
+    page.goal = '';
+    page.turnNote = '';
+    return page;
+  };
+
+  var _normalizeItem = normalizeItem;
+  normalizeItem = function (listName, raw) {
+    var item = _normalizeItem(listName, raw);
+    copyExtras(listName, raw, item);
+    return item;
+  };
+
+  var _normalizePanel = normalizePanel;
+  normalizePanel = function (raw) {
+    var panel = _normalizePanel(raw);
+    panel.caption = asString(raw && raw.caption);
+    panel.size = asString(raw && raw.size);
+    panel.transition = asString(raw && raw.transition);
+    panel.sfx = asString(raw && raw.sfx);
+    return panel;
+  };
+
+  var _normalizePage = normalizePage;
+  normalizePage = function (raw) {
+    var page = _normalizePage(raw);
+    page.goal = asString(raw && raw.goal);
+    page.turnNote = asString(raw && raw.turnNote);
+    return page;
+  };
+
+  var _normalizeMoodItem = normalizeMoodItem;
+  normalizeMoodItem = function (raw) {
+    var item = _normalizeMoodItem(raw);
+    item.caption = asString(raw && raw.caption);
+    item.belongsTo = asString(raw && raw.belongsTo);
+    return item;
+  };
+
+  var _normalizeState = normalizeState;
+  normalizeState = function (raw) {
+    var next = _normalizeState(raw);
+    var prefs = raw && raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {};
+    next.prefs.guidance = prefs.guidance === 'off' || prefs.guidance === 'full' || prefs.guidance === 'light' ? prefs.guidance : 'light';
+    next.prefs.guidePath = !!prefs.guidePath;
+    var ui = raw && raw.ui && typeof raw.ui === 'object' ? raw.ui : {};
+    next.ui.deeperById = {};
+    if (ui.deeperById && typeof ui.deeperById === 'object') {
+      Object.keys(ui.deeperById).forEach(function (key) {
+        if (ui.deeperById[key]) next.ui.deeperById[key] = true;
+      });
+    }
+    return next;
+  };
+
+  var _fieldControl = fieldControl;
+  fieldControl = function (field, value, dataAttrs) {
+    var copy = {};
+    Object.keys(field).forEach(function (k) { copy[k] = field[k]; });
+    if (guidanceOn()) {
+      var key = field.key;
+      if (dataAttrs && dataAttrs['data-role'] === 'panel-description') key = 'panelDescription';
+      if (dataAttrs && dataAttrs['data-role'] === 'panel-dialogue') key = 'panelDialogue';
+      if (dataAttrs && dataAttrs['data-role'] === 'panel-caption') key = 'caption';
+      if (key === 'title' && field.label === 'Number or title') key = 'titleIssue';
+      if (key === 'title' && field.label === 'Title') key = 'beatTitle';
+      if (key === 'summary' && field.label === 'Summary') key = field.placeholder === 'Summary' ? 'beatSummary' : 'summary';
+      copy.placeholder = hintFor(key, field.placeholder || field.label);
+    }
+    return _fieldControl(copy, value, dataAttrs);
+  };
+
+  var _itemWordCount = itemWordCount;
+  itemWordCount = function (item, listName) {
+    var n = _itemWordCount(item, listName);
+    (EXTRA_ITEM[listName] || []).forEach(function (key) { n = addWords(n, item[key]); });
+    return n;
+  };
+
+  var _sectionWordCount = sectionWordCount;
+  sectionWordCount = function (sectionId) {
+    var n = _sectionWordCount(sectionId);
+    if (sectionId === 'script') {
+      (state.pages || []).forEach(function (page) {
+        n = addWords(n, page.goal);
+        n = addWords(n, page.turnNote);
+        (page.panels || []).forEach(function (panel) {
+          n = addWords(n, panel.caption);
+          n = addWords(n, panel.sfx);
+        });
+      });
+    }
+    return n;
+  };
+
+  var _renderList = renderList;
+  renderList = function (listName) {
+    _renderList(listName);
+    if (listName === 'characters') enhanceCharacterCard();
+    if (listName === 'plotBeats') {
+      addTemplateButton();
+      enhanceBeatCard();
+    }
+    enhanceSimpleLists();
+    var root = $('list-' + listName);
+    if (root) {
+      root.querySelectorAll('input, textarea').forEach(function (node) {
+        if (!guidanceOn()) return;
+        var field = node.getAttribute('data-field');
+        if (field && HINTS[field]) node.setAttribute('placeholder', hintFor(field, node.getAttribute('placeholder')));
+      });
+      markTerms(root);
+    }
+  };
+
+  var _renderScript = renderScript;
+  renderScript = function () {
+    _renderScript();
+    enhanceScript();
+    markTerms($('panel-script'));
+  };
+
+  var _renderMoodBoard = renderMoodBoard;
+  renderMoodBoard = function () {
+    _renderMoodBoard();
+    enhanceMood();
+  };
+
+  var _renderTitleCards = renderTitleCards;
+  renderTitleCards = function () {
+    _renderTitleCards();
+    addSectionHelpButtons();
+  };
+
+  var _applyAll = applyAll;
+  applyAll = function () {
+    _applyAll();
+    applyGuidanceChrome();
+    enhancePlotTools();
+  };
+
+  var _setSection = setSection;
+  setSection = function (id) {
+    closeHintSurfaces();
+    _setSection(id);
+    syncGuideStrip();
+    var panel = $('panel-' + id);
+    if (panel) markTerms(panel);
+    if (id === 'plotOutline') enhancePlotTools();
+  };
+
+  var _hideSplash = hideSplash;
+  hideSplash = function () {
+    _hideSplash();
+    maybeShowOffer();
+    syncGuideStrip();
+  };
+
+  var _exportMarkdown = exportMarkdown;
+  exportMarkdown = function () {
+    persist(true);
+    var lines = [];
+    var title = (state.fields.title || '').trim() || 'Untitled';
+    lines.push('# ' + title);
+    lines.push('');
+    pushBlock(lines, 'Pitch', state.fields.pitch);
+    pushBlock(lines, 'Theme', state.fields.theme);
+    pushBlock(lines, 'World & Rules', state.fields.worldRules);
+    lines.push('## Setting / Locations');
+    lines.push('');
+    state.locations.forEach(function (item) {
+      lines.push('### ' + entryLabel('locations', item));
+      lines.push('');
+      if (item.description.trim()) { lines.push(item.description.trim()); lines.push(''); }
+      if ((item.storyRole || '').trim()) { lines.push('Story role: ' + item.storyRole.trim()); lines.push(''); }
+      if (item.notes.trim()) { lines.push('Notes: ' + item.notes.trim()); lines.push(''); }
+    });
+    lines.push('## Characters');
+    lines.push('');
+    state.characters.forEach(function (item) {
+      lines.push('### ' + entryLabel('characters', item));
+      lines.push('');
+      LIST_SCHEMAS.characters.fields.forEach(function (field) {
+        if (field.key === 'name') return;
+        var value = (item[field.key] || '').trim();
+        if (value) {
+          lines.push(field.label + ': ' + value);
+          lines.push('');
+        }
+      });
+      (EXTRA_ITEM.characters || []).forEach(function (key) {
+        var value = (item[key] || '').trim();
+        if (value) {
+          lines.push(key + ': ' + value);
+          lines.push('');
+        }
+      });
+    });
+    lines.push('## Creatures');
+    lines.push('');
+    state.creatures.forEach(function (item) {
+      lines.push('### ' + entryLabel('creatures', item));
+      lines.push('');
+      LIST_SCHEMAS.creatures.fields.forEach(function (field) {
+        if (field.key === 'name') return;
+        var value = (item[field.key] || '').trim();
+        if (value) {
+          lines.push(field.label + ': ' + value);
+          lines.push('');
+        }
+      });
+      if ((item.storyRole || '').trim()) { lines.push('Story role: ' + item.storyRole.trim()); lines.push(''); }
+    });
+    pushBlock(lines, 'Factions / Communities', state.fields.factions);
+    pushBlock(lines, 'Plot Outline', state.fields.plotOutline);
+    lines.push('## Plot beats');
+    lines.push('');
+    (state.plotBeats || []).forEach(function (item) {
+      lines.push('### ' + entryLabel('plotBeats', item));
+      lines.push('');
+      if ((item.summary || '').trim()) { lines.push(item.summary.trim()); lines.push(''); }
+      if ((item.notes || '').trim()) { lines.push('Notes: ' + item.notes.trim()); lines.push(''); }
+      (EXTRA_ITEM.plotBeats || []).forEach(function (key) {
+        if (key === 'beatQuestion' || key === 'linkedIssueId' || key === 'linkedPageId') return;
+        var value = (item[key] || '').trim();
+        if (value) { lines.push(key + ': ' + value); lines.push(''); }
+      });
+    });
+    lines.push('## Issues / Chapters');
+    lines.push('');
+    state.issues.forEach(function (item) {
+      lines.push('### ' + entryLabel('issues', item));
+      lines.push('');
+      if (item.summary.trim()) { lines.push(item.summary.trim()); lines.push(''); }
+      if (item.notes.trim()) { lines.push('Notes: ' + item.notes.trim()); lines.push(''); }
+    });
+    lines.push('## Page & Panel Script');
+    lines.push('');
+    state.pages.forEach(function (page, pageIndex) {
+      var heading = 'Page ' + (pageIndex + 1);
+      if ((page.title || '').trim()) heading += ' — ' + page.title.trim();
+      lines.push('### ' + heading);
+      lines.push('');
+      if ((page.goal || '').trim()) { lines.push('Page goal: ' + page.goal.trim()); lines.push(''); }
+      (page.panels || []).forEach(function (panel, panelIndex) {
+        lines.push('#### Panel ' + (panelIndex + 1));
+        lines.push('');
+        if ((panel.description || '').trim()) { lines.push('Description: ' + panel.description.trim()); lines.push(''); }
+        if ((panel.caption || '').trim()) { lines.push('Caption: ' + panel.caption.trim()); lines.push(''); }
+        if ((panel.dialogue || '').trim()) { lines.push('Dialogue: ' + panel.dialogue.trim()); lines.push(''); }
+      });
+    });
+    pushBlock(lines, 'Dialogue Notes', state.fields.dialogueNotes);
+    pushBlock(lines, 'Art & Visual Notes', state.fields.artNotes);
+    lines.push('## Mood Board');
+    lines.push('');
+    (state.moodBoard || []).forEach(function (item) {
+      lines.push('- ' + (item.name || 'Image') + ((item.caption || '').trim() ? ' — ' + item.caption.trim() : ''));
+    });
+    lines.push('');
+    pushBlock(lines, 'Ideas / Scratchpad', state.fields.scratchpad);
+    downloadFile(filenameBase() + '.md', lines.join('\n'), 'text/markdown');
+  };
+
+  function bindGuidanceEvents() {
+    if ($('guide-offer-yes')) $('guide-offer-yes').addEventListener('click', function () { rememberOffer('guide'); });
+    if ($('guide-offer-no')) $('guide-offer-no').addEventListener('click', function () { rememberOffer('explore'); });
+    if ($('guide-next')) $('guide-next').addEventListener('click', goNextStep);
+    if ($('guide-hide')) $('guide-hide').addEventListener('click', function () {
+      try { sessionStorage.setItem(GUIDE_HIDE_KEY, '1'); } catch (err) {}
+      syncGuideStrip();
+    });
+    if ($('btn-guide-off')) $('btn-guide-off').addEventListener('click', function () {
+      state.prefs.guidePath = false;
+      persist(true);
+      syncGuideStrip();
+    });
+    if ($('btn-stuck')) $('btn-stuck').addEventListener('click', openStuck);
+    if ($('btn-settings')) $('btn-settings').addEventListener('click', openSettings);
+    if ($('hint-sheet-close')) $('hint-sheet-close').addEventListener('click', closeHintSurfaces);
+    if ($('hint-sheet-backdrop')) $('hint-sheet-backdrop').addEventListener('click', closeHintSurfaces);
+    document.addEventListener('click', function (event) {
+      if (hintSurface === 'term' && !event.target.closest('#term-pop') && !event.target.closest('.term-hint')) closeHintSurfaces();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && hintSurface) {
+        event.preventDefault();
+        closeHintSurfaces();
+      }
+    });
+    if ($('list-plotBeats')) {
+      $('list-plotBeats').addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-action="add-template"]');
+        if (btn) openTemplatePicker();
+      });
+      $('list-plotBeats').addEventListener('change', function (event) {
+        onListInput('plotBeats', event);
+      });
+    }
+    ['locations', 'characters', 'creatures', 'issues'].forEach(function (listName) {
+      var root = $('list-' + listName);
+      if (root) root.addEventListener('change', function (event) { onListInput(listName, event); });
+    });
+    if ($('list-script')) {
+      $('list-script').addEventListener('click', function (event) {
+        var pace = event.target.closest('[data-action="pacing"]');
+        if (pace) {
+          var found = pageFromTarget(pace);
+          if (found.page) openPacing(found.page);
+          return;
+        }
+        var pageOptsBtn = event.target.closest('[data-action="page-options"]');
+        if (pageOptsBtn) {
+          var pageFound = pageFromTarget(pageOptsBtn);
+          if (pageFound.page) {
+            setDeeper('pageopts-' + pageFound.page.id, !deeperOpen('pageopts-' + pageFound.page.id));
+            renderScript();
+          }
+          return;
+        }
+        var opts = event.target.closest('[data-action="panel-options"]');
+        if (opts) {
+          var panelId = opts.getAttribute('data-panel-options');
+          if (panelId) {
+            setDeeper('panelopts-' + panelId, !deeperOpen('panelopts-' + panelId));
+            renderScript();
+          }
+          return;
+        }
+        if (event.target.closest('[data-action="read-script"]')) openReadingView();
+      });
+      $('list-script').addEventListener('input', function (event) {
+        var found = pageFromTarget(event.target);
+        if (!found.page) return;
+        var role = event.target.getAttribute('data-role');
+        if (role === 'page-goal') { found.page.goal = event.target.value; persist(false); }
+        if (role === 'page-turn') { found.page.turnNote = event.target.value; persist(false); }
+        var panelFound = panelFromTarget(event.target, found.page);
+        if (panelFound.panel && role === 'panel-caption') {
+          panelFound.panel.caption = event.target.value;
+          persist(false);
+        }
+        if (panelFound.panel && role === 'panel-sfx') {
+          panelFound.panel.sfx = event.target.value;
+          persist(false);
+        }
+      });
+      $('list-script').addEventListener('change', function (event) {
+        var found = pageFromTarget(event.target);
+        if (!found.page) return;
+        var panelFound = panelFromTarget(event.target, found.page);
+        if (!panelFound.panel) return;
+        var role = event.target.getAttribute('data-role');
+        if (role === 'panel-size') { panelFound.panel.size = event.target.value; persist(true); }
+        if (role === 'panel-transition') { panelFound.panel.transition = event.target.value; persist(true); }
+      });
+    }
+    if ($('list-moodBoard')) {
+      $('list-moodBoard').addEventListener('input', function (event) {
+        var cap = event.target.getAttribute('data-mood-caption');
+        var belongs = event.target.getAttribute('data-mood-belongs');
+        var id = cap || belongs;
+        if (!id) return;
+        var index = findIndex(state.moodBoard, id);
+        if (index === -1) return;
+        if (cap) state.moodBoard[index].caption = event.target.value;
+        if (belongs) state.moodBoard[index].belongsTo = event.target.value;
+        persist(false);
+      });
+    }
+    function syncKeyboard() {
+      var vv = window.visualViewport;
+      var open = !!(vv && window.innerHeight - vv.height > 120);
+      document.documentElement.classList.toggle('guide-keyboard', open);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncKeyboard);
+    }
+    window.addEventListener('resize', syncKeyboard);
+  }
+
+  var _initEvents = initEvents;
+  initEvents = function () {
+    _initEvents();
+    bindGuidanceEvents();
+  };
+
+
+
+  /* ---- plot views: one model, links only, no story text ---- */
+  function beatIssueId(beat) {
+    return (beat && (beat.issueId || beat.linkedIssueId)) || '';
+  }
+  function setBeatIssue(beat, issueId) {
+    beat.issueId = issueId || '';
+    beat.linkedIssueId = beat.issueId;
+  }
+  function issueById(id) {
+    var i = findIndex(state.issues || [], id);
+    return i === -1 ? null : state.issues[i];
+  }
+  function beatsForIssue(issueId) {
+    return (state.plotBeats || []).filter(function (beat) { return beatIssueId(beat) === issueId; });
+  }
+  function pagesForIssue(issueId) {
+    return (state.pages || []).filter(function (page) { return (page.issueId || '') === issueId; });
+  }
+  function clearIssueLinks(issueId) {
+    (state.plotBeats || []).forEach(function (beat) {
+      if (beatIssueId(beat) === issueId) setBeatIssue(beat, '');
+    });
+    (state.pages || []).forEach(function (page) {
+      if (page.issueId === issueId) page.issueId = '';
+    });
+  }
+  function jumpTo(section, listName, id) {
+    if (listName && id) state.selected[listName] = id;
+    setSection(section);
+  }
+  function zoomBar(links) {
+    var bar = el('div', { className: 'zoom-links' });
+    links.forEach(function (link) {
+      if (!link) return;
+      var btn = el('button', { type: 'button', className: 'btn', 'aria-label': link.label, text: link.label });
+      btn.addEventListener('click', link.go);
+      bar.appendChild(btn);
+    });
+    return bar;
+  }
+
+  var _normalizePagePlot = normalizePage;
+  normalizePage = function (raw) {
+    var page = _normalizePagePlot(raw);
+    page.issueId = asString(raw && raw.issueId);
+    page.beatIds = asArray(raw && raw.beatIds).filter(function (id) { return typeof id === 'string' && id; });
+    return page;
+  };
+  var _emptyPagePlot = emptyPage;
+  emptyPage = function () {
+    var page = _emptyPagePlot();
+    page.issueId = '';
+    page.beatIds = [];
+    return page;
+  };
+  var _normalizeItemPlot = normalizeItem;
+  normalizeItem = function (listName, raw) {
+    var item = _normalizeItemPlot(listName, raw);
+    if (listName === 'plotBeats') {
+      item.issueId = asString(raw && (raw.issueId || raw.linkedIssueId));
+      item.linkedIssueId = item.issueId;
+      item.act = asString(raw && raw.act);
+    }
+    return item;
+  };
+
+  function renderBeatStack() {
+    var root = $('list-plotBeats');
+    if (!root) return;
+    root.innerHTML = '';
+    var bar = el('div', { className: 'list-toolbar' }, [
+      el('button', { type: 'button', className: 'btn btn-accent', 'data-action': 'add', text: 'Add plot beat' })
+    ]);
+    bar.appendChild(el('button', {
+      type: 'button',
+      className: 'btn',
+      'data-action': 'add-template',
+      'aria-label': 'Start from a structure',
+      text: 'Start from a structure'
+    }));
+    root.appendChild(bar);
+    var list = state.plotBeats || [];
+    if (!list.length) {
+      root.appendChild(el('p', { className: 'empty', text: 'No beats yet. Add one, or start from a structure.' }));
+      return;
+    }
+    var stack = el('div', { className: 'beat-stack' });
+    var lastAct = '';
+    list.forEach(function (item, index) {
+      if (item.act && item.act !== lastAct) {
+        stack.appendChild(el('p', { className: 'act-divider', text: item.act }));
+        lastAct = item.act;
+      }
+      var card = el('div', { className: 'entry-fields beat-card', 'data-id': item.id });
+      card.appendChild(el('div', { className: 'stamp', text: 'Beat ' + (index + 1) }));
+      var links = [];
+      var issue = issueById(beatIssueId(item));
+      if (issue) {
+        links.push({
+          label: (issue.title || 'Issue') + ' · ' + pagesForIssue(issue.id).length + ' pages',
+          go: function () { jumpTo('issues', 'issues', issue.id); }
+        });
+      }
+      var pages = (state.pages || []).filter(function (page) {
+        return (page.beatIds || []).indexOf(item.id) !== -1;
+      });
+      if (pages.length) {
+        links.push({
+          label: pages.length + (pages.length === 1 ? ' page' : ' pages'),
+          go: function () { setSection('script'); }
+        });
+      }
+      if (links.length) card.appendChild(zoomBar(links));
+      card.appendChild(fieldControl(
+        { key: 'title', label: 'Title', type: 'input', placeholder: hintFor('beatTitle', 'Title') },
+        item.title,
+        { 'data-field': 'title', 'data-role': 'item-field' }
+      ));
+      var summary = fieldControl(
+        { key: 'summary', label: 'Summary', type: 'textarea', placeholder: item.beatQuestion ? clipHint(item.beatQuestion) : hintFor('beatSummary', 'Summary') },
+        item.summary,
+        { 'data-field': 'summary', 'data-role': 'item-field' }
+      );
+      card.appendChild(summary);
+      var open = deeperOpen('beatmore-' + item.id);
+      var more = el('button', {
+        type: 'button',
+        className: 'disclose-row',
+        'aria-expanded': open ? 'true' : 'false',
+        'aria-label': 'More options',
+        text: open ? 'More options ▾' : 'More options ▸'
+      });
+      more.addEventListener('click', function () {
+        setDeeper('beatmore-' + item.id, !open);
+        renderBeatStack();
+      });
+      card.appendChild(more);
+      var body = el('div', { className: 'disclose-body' });
+      if (!open) body.hidden = true;
+      body.appendChild(fieldControl(
+        { key: 'notes', label: 'Notes', type: 'textarea', placeholder: hintFor('notes', 'Notes') },
+        item.notes,
+        { 'data-field': 'notes', 'data-role': 'item-field' }
+      ));
+      if ((state.issues || []).length) {
+        var lab = el('label', { className: 'field' }, [el('span', { text: 'Issue' })]);
+        var sel = el('select', { 'data-field': 'issueId', 'aria-label': 'Issue for this beat' });
+        sel.appendChild(el('option', { value: '', text: 'Not placed' }));
+        state.issues.forEach(function (issueItem, issueIndex) {
+          sel.appendChild(el('option', { value: issueItem.id, text: (issueItem.title || 'Issue ' + (issueIndex + 1)) }));
+        });
+        sel.value = beatIssueId(item);
+        lab.appendChild(sel);
+        body.appendChild(lab);
+      }
+      if (guidanceFull()) {
+        appendField(body, item, 'sceneGoal', 'Goal', 'sceneGoal');
+        appendField(body, item, 'sceneConflict', 'Conflict', 'sceneConflict');
+        appendField(body, item, 'sceneDisaster', 'Disaster', 'sceneDisaster');
+        appendField(body, item, 'sequelReaction', 'Reaction', 'sequelReaction');
+        appendField(body, item, 'sequelDilemma', 'Dilemma', 'sequelDilemma');
+        appendField(body, item, 'sequelDecision', 'Decision', 'sequelDecision');
+      }
+      card.appendChild(body);
+      card.appendChild(el('div', { className: 'entry-actions' }, [
+        el('button', { type: 'button', 'data-action': 'up', 'aria-label': 'Move up', disabled: index === 0 ? 'disabled' : null, text: 'Up' }),
+        el('button', { type: 'button', 'data-action': 'down', 'aria-label': 'Move down', disabled: index === list.length - 1 ? 'disabled' : null, text: 'Down' }),
+        el('button', { type: 'button', 'data-action': 'delete', 'aria-label': 'Delete', text: 'Delete' })
+      ]));
+      stack.appendChild(card);
+    });
+    root.appendChild(stack);
+    autosizeAll(root);
+    markTerms(root);
+  }
+
+  var _renderListPlot = renderList;
+  renderList = function (listName) {
+    if (listName === 'plotBeats') {
+      renderBeatStack();
+      return;
+    }
+    _renderListPlot(listName);
+    if (listName === 'issues') enhanceIssueRows();
+  };
+
+  function enhanceIssueRows() {
+    var root = $('list-issues');
+    if (!root) return;
+    (state.issues || []).forEach(function (issue, index) {
+      var row = root.querySelector('.entry-row[data-id="' + issue.id + '"] .entry-select');
+      if (!row) return;
+      var beats = beatsForIssue(issue.id).length;
+      var pages = pagesForIssue(issue.id).length;
+      var title = (issue.title || '').trim() || ('Issue ' + (index + 1));
+      var line = (issue.summary || '').trim().split('\n')[0];
+      row.textContent = '';
+      row.appendChild(el('span', { text: 'Issue ' + (index + 1) + ' · ' + title }));
+      if (line) row.appendChild(el('span', { className: 'issue-meta', text: line }));
+      if (beats || pages) row.appendChild(el('span', { className: 'issue-meta', text: 'Beats ' + beats + ' · Pages ' + pages }));
+    });
+    var wrap = root.querySelector('.entry-fields');
+    if (!wrap) return;
+    var issue = state.issues[findIndex(state.issues, wrap.getAttribute('data-id'))];
+    if (!issue) return;
+    var notes = wrap.querySelector('[data-field="notes"]');
+    if (notes) {
+      var notesField = notes.closest('.field');
+      var open = deeperOpen('issuemore-' + issue.id);
+      var more = el('button', {
+        type: 'button',
+        className: 'disclose-row',
+        'aria-expanded': open ? 'true' : 'false',
+        'aria-label': 'More options',
+        text: open ? 'More options ▾' : 'More options ▸'
+      });
+      more.addEventListener('click', function () {
+        setDeeper('issuemore-' + issue.id, !deeperOpen('issuemore-' + issue.id));
+        renderList('issues');
+      });
+      if (notesField) {
+        notesField.hidden = !open;
+        wrap.insertBefore(more, notesField);
+      }
+    }
+    wrap.appendChild(linkedBlock('Beats in this issue', beatsForIssue(issue.id), function (beat) {
+      jumpTo('plotOutline', 'plotBeats', beat.id);
+    }, beatLabel));
+    wrap.appendChild(linkedBlock('Pages in this issue', pagesForIssue(issue.id), function (page) {
+      setSection('script');
+    }, function (page) {
+      var idx = findIndex(state.pages, page.id);
+      return 'Page ' + (idx + 1);
+    }));
+    if ((state.plotBeats || []).length) {
+      var assign = el('button', { type: 'button', className: 'btn', 'aria-label': 'Assign beats', text: 'Assign beats' });
+      assign.addEventListener('click', function () { openAssignBeats(issue); });
+      wrap.appendChild(assign);
+    }
+  }
+
+  function beatLabel(beat) {
+    return (beat.title || '').trim() || 'Untitled beat';
+  }
+
+  function linkedBlock(title, items, onOpen, labelFn) {
+    var open = false;
+    var box = el('div', { className: 'linked-block' });
+    var btn = el('button', {
+      type: 'button',
+      className: 'disclose-row',
+      'aria-label': title,
+      text: title + ' ▸'
+    });
+    var list = el('div', { className: 'disclose-body' });
+    list.hidden = true;
+    btn.addEventListener('click', function () {
+      open = !open;
+      list.hidden = !open;
+      btn.textContent = title + (open ? ' ▾' : ' ▸');
+    });
+    if (!items.length) list.appendChild(el('p', { className: 'empty', text: 'None linked.' }));
+    items.forEach(function (item) {
+      var link = el('button', { type: 'button', className: 'btn', 'aria-label': 'Open ' + labelFn(item), text: labelFn(item) });
+      link.addEventListener('click', function () { onOpen(item); });
+      list.appendChild(link);
+    });
+    box.appendChild(btn);
+    box.appendChild(list);
+    return box;
+  }
+
+  function openAssignBeats(issue) {
+    openSheet('Assign beats', function (body) {
+      body.appendChild(el('p', { text: 'Link existing beats. Nothing is rewritten.' }));
+      (state.plotBeats || []).forEach(function (beat) {
+        var lab = el('label', { className: 'aid-row' });
+        var box = el('input', { type: 'checkbox', 'aria-label': beatLabel(beat) });
+        box.checked = beatIssueId(beat) === issue.id;
+        box.addEventListener('change', function () {
+          setBeatIssue(beat, box.checked ? issue.id : '');
+          persist(true);
+        });
+        lab.appendChild(box);
+        lab.appendChild(document.createTextNode(' ' + beatLabel(beat)));
+        body.appendChild(lab);
+      });
+    });
+  }
+
+  var _onListClickPlot = onListClick;
+  onListClick = function (listName, event) {
+    var button = event.target.closest('button[data-action]');
+    if (listName === 'issues' && button && button.getAttribute('data-action') === 'delete') {
+      var row = button.closest('[data-id]');
+      var index = row ? findIndex(state.issues, row.getAttribute('data-id')) : -1;
+      if (index === -1) return;
+      openModal({
+        text: 'Delete this issue? Its beats and pages stay. Only the links are removed.',
+        confirm: 'Delete',
+        cancel: 'Cancel',
+        danger: true
+      }).then(function (ok) {
+        resetModalButtons();
+        if (!ok) return;
+        var id = state.issues[index].id;
+        clearIssueLinks(id);
+        state.issues.splice(index, 1);
+        if (state.selected.issues === id) state.selected.issues = state.issues[0] ? state.issues[0].id : null;
+        renderList('issues');
+        persist(true);
+      });
+      return;
+    }
+    if (listName === 'plotBeats' && button && button.getAttribute('data-action') === 'add') {
+      var item = emptyItem('plotBeats');
+      state.plotBeats.push(item);
+      state.selected.plotBeats = item.id;
+      renderBeatStack();
+      persist(true);
+      return;
+    }
+    _onListClickPlot(listName, event);
+    if (listName === 'plotBeats') renderBeatStack();
+  };
+
+  var _onListInputPlot = onListInput;
+  onListInput = function (listName, event) {
+    if (listName === 'plotBeats' && event.target.getAttribute('data-field') === 'issueId') {
+      var wrap = event.target.closest('[data-id]');
+      var index = wrap ? findIndex(state.plotBeats, wrap.getAttribute('data-id')) : -1;
+      if (index !== -1) {
+        setBeatIssue(state.plotBeats[index], event.target.value);
+        persist(true);
+      }
+      return;
+    }
+    _onListInputPlot(listName, event);
+  };
+
+  function corkMode() {
+    return state.prefs && state.prefs.corkMode === 'issue' ? 'issue' : 'rows';
+  }
+
+  var _renderCorkboardPlot = renderCorkboard;
+  renderCorkboard = function () {
+    var root = $('list-corkboard');
+    if (!root) return;
+    if (corkMode() !== 'issue' || !(state.issues || []).length) {
+      _renderCorkboardPlot();
+      addCorkSwitch(root);
+      return;
+    }
+    root.innerHTML = '';
+    addCorkSwitch(root);
+    var tools = el('div', { className: 'list-toolbar' }, [
+      el('button', { type: 'button', className: 'btn btn-accent', 'data-cork-add': 'issues', text: 'Add issue' }),
+      el('button', { type: 'button', className: 'btn', 'data-cork-add': 'plotBeats', text: 'Add plot beat' })
+    ]);
+    root.appendChild(tools);
+    var cols = el('div', { className: 'cork-columns' });
+    state.issues.forEach(function (issue, index) {
+      cols.appendChild(issueColumn(issue.title || ('Issue ' + (index + 1)), issue.id, beatsForIssue(issue.id)));
+    });
+    var loose = (state.plotBeats || []).filter(function (beat) { return !beatIssueId(beat); });
+    cols.appendChild(issueColumn('Not placed', '', loose));
+    root.appendChild(cols);
+  };
+
+  function addCorkSwitch(root) {
+    if (!(state.issues || []).length) return;
+    var sw = el('div', { className: 'cork-switch' });
+    [['rows', 'Rows'], ['issue', 'By issue']].forEach(function (pair) {
+      var btn = el('button', {
+        type: 'button',
+        className: 'btn' + (corkMode() === pair[0] ? ' is-on' : ''),
+        'data-cork-mode': pair[0],
+        'aria-label': pair[1],
+        text: pair[1]
+      });
+      sw.appendChild(btn);
+    });
+    root.insertBefore(sw, root.firstChild);
+  }
+
+  function issueColumn(title, issueId, beats) {
+    var col = el('section', { className: 'cork-column', 'data-issue-col': issueId });
+    col.appendChild(el('h3', { text: title }));
+    beats.forEach(function (beat) {
+      var card = el('div', { className: 'index-card', draggable: 'true', 'data-id': beat.id, 'data-list': 'plotBeats' });
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) card.draggable = false;
+      var titleInput = el('input', { type: 'text', dir: 'auto', 'data-field': 'title', 'aria-label': 'Beat title' });
+      titleInput.value = beat.title || '';
+      var summary = el('textarea', { className: 'short', dir: 'auto', 'data-field': 'summary', 'aria-label': 'Beat summary' });
+      summary.value = beat.summary || '';
+      card.appendChild(titleInput);
+      card.appendChild(summary);
+      var open = el('button', { type: 'button', className: 'btn', 'data-open-beat': beat.id, 'aria-label': 'Open beat', text: 'Open' });
+      card.appendChild(open);
+      var move = el('select', { 'data-move-beat': beat.id, 'aria-label': 'Move to issue' });
+      move.appendChild(el('option', { value: '', text: 'Move to issue…' }));
+      (state.issues || []).forEach(function (issue, index) {
+        move.appendChild(el('option', { value: issue.id, text: issue.title || ('Issue ' + (index + 1)) }));
+      });
+      move.appendChild(el('option', { value: '__none', text: 'Not placed' }));
+      card.appendChild(move);
+      col.appendChild(card);
+    });
+    return col;
+  }
+
+  var _renderScriptPlot = renderScript;
+  renderScript = function () {
+    _renderScriptPlot();
+    addPagesOverview();
+    addPageLinks();
+  };
+
+  function addPagesOverview() {
+    var root = $('list-script');
+    if (!root || !(state.pages || []).length) return;
+    var open = deeperOpen('pages-overview');
+    var btn = el('button', {
+      type: 'button',
+      className: 'disclose-row',
+      'aria-label': 'Pages overview',
+      text: open ? 'Pages overview ▾' : 'Pages overview ▸'
+    });
+    btn.addEventListener('click', function () {
+      setDeeper('pages-overview', !open);
+      renderScript();
+    });
+    var box = el('div', { className: 'pages-overview' });
+    box.appendChild(btn);
+    if (open) {
+      var info = el('button', { type: 'button', className: 'section-help', 'aria-label': 'About page counts', text: '?' });
+      info.addEventListener('click', function () {
+        openSheet('Page counts', function (body) {
+          body.appendChild(el('p', { text: 'Counts only. Dialogue and caption words are added together. A common action page uses about 3 or 4 panels.' }));
+        });
+      });
+      box.appendChild(info);
+      var table = el('table');
+      var head = el('tr');
+      ['Page', 'Side', 'Panels', 'Words'].forEach(function (h) { head.appendChild(el('th', { text: h })); });
+      table.appendChild(head);
+      state.pages.forEach(function (page, index) {
+        var words = 0;
+        (page.panels || []).forEach(function (panel) {
+          words += countWords(panel.dialogue) + countWords(panel.caption);
+        });
+        var tr = el('tr');
+        tr.appendChild(el('td', { text: String(index + 1) }));
+        tr.appendChild(el('td', { text: (index + 1) % 2 ? 'R' : 'L' }));
+        tr.appendChild(el('td', { text: String((page.panels || []).length) }));
+        tr.appendChild(el('td', { text: String(words) }));
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+      if (!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches)) {
+        var spreads = el('div', { className: 'overview-spreads' });
+        spreads.appendChild(el('div', { className: 'spread-blank' }));
+        state.pages.forEach(function (page, index) {
+          spreads.appendChild(el('div', { text: 'Page ' + (index + 1) + ' · ' + ((index + 1) % 2 ? 'R' : 'L') }));
+        });
+        box.appendChild(spreads);
+      }
+    }
+    root.insertBefore(box, root.firstChild);
+  }
+
+  function addPageLinks() {
+    (state.pages || []).forEach(function (page, index) {
+      var block = document.querySelector('#list-script [data-page-id="' + page.id + '"]');
+      if (!block) return;
+      var links = [];
+      var issue = issueById(page.issueId);
+      if (issue) {
+        links.push({
+          label: issue.title || 'Issue',
+          go: function () { jumpTo('issues', 'issues', issue.id); }
+        });
+      }
+      (page.beatIds || []).forEach(function (beatId) {
+        var beat = state.plotBeats[findIndex(state.plotBeats, beatId)];
+        if (!beat) return;
+        links.push({
+          label: beatLabel(beat),
+          go: function () { jumpTo('plotOutline', 'plotBeats', beat.id); }
+        });
+      });
+      if (links.length) block.insertBefore(zoomBar(links), block.querySelector('.panel-card'));
+      if ((state.issues || []).length) {
+        var head = block.querySelector('.page-head');
+        if (head && !head.querySelector('[data-role="page-issue"]')) {
+          var sel = el('select', { 'data-role': 'page-issue', 'aria-label': 'Issue for this page' });
+          sel.appendChild(el('option', { value: '', text: 'No issue' }));
+          state.issues.forEach(function (issueItem, issueIndex) {
+            sel.appendChild(el('option', { value: issueItem.id, text: issueItem.title || ('Issue ' + (issueIndex + 1)) }));
+          });
+          sel.value = page.issueId || '';
+          head.appendChild(sel);
+        }
+      }
+      if (guidanceFull() && (state.plotBeats || []).length) {
+        var opts = block.querySelector('.page-options');
+        if (opts && !opts.querySelector('[data-role="page-beats"]')) {
+          var beatLab = el('div', { className: 'field', 'data-role': 'page-beats' });
+          beatLab.appendChild(el('span', { text: 'Beats on this page' }));
+          state.plotBeats.forEach(function (beat) {
+            var lab = el('label', { className: 'aid-row' });
+            var box = el('input', { type: 'checkbox', 'data-page-beat': beat.id, 'aria-label': beatLabel(beat) });
+            box.checked = (page.beatIds || []).indexOf(beat.id) !== -1;
+            lab.appendChild(box);
+            lab.appendChild(document.createTextNode(' ' + beatLabel(beat)));
+            beatLab.appendChild(lab);
+          });
+          opts.appendChild(beatLab);
+        }
+      }
+    });
+  }
+
+  var _bindGuidancePlot = bindGuidanceEvents;
+  bindGuidanceEvents = function () {
+    _bindGuidancePlot();
+    if ($('list-corkboard')) {
+      $('list-corkboard').addEventListener('click', function (event) {
+        var mode = event.target.closest('[data-cork-mode]');
+        if (mode) {
+          state.prefs.corkMode = mode.getAttribute('data-cork-mode');
+          persist(true);
+          renderCorkboard();
+          return;
+        }
+        var open = event.target.closest('[data-open-beat]');
+        if (open) jumpTo('plotOutline', 'plotBeats', open.getAttribute('data-open-beat'));
+      });
+      $('list-corkboard').addEventListener('change', function (event) {
+        var move = event.target.getAttribute('data-move-beat');
+        if (!move) return;
+        var beat = state.plotBeats[findIndex(state.plotBeats, move)];
+        if (!beat) return;
+        var value = event.target.value === '__none' ? '' : event.target.value;
+        setBeatIssue(beat, value);
+        persist(true);
+        renderCorkboard();
+      });
+      $('list-corkboard').addEventListener('dragover', function (event) {
+        if (corkMode() !== 'issue') return;
+        if (event.target.closest('[data-issue-col]')) event.preventDefault();
+      });
+      $('list-corkboard').addEventListener('drop', function (event) {
+        if (corkMode() !== 'issue') return;
+        var col = event.target.closest('[data-issue-col]');
+        var card = document.querySelector('.index-card.is-dragging');
+        if (!col || !card) return;
+        var beat = state.plotBeats[findIndex(state.plotBeats, card.getAttribute('data-id'))];
+        if (!beat) return;
+        setBeatIssue(beat, col.getAttribute('data-issue-col') || '');
+        persist(true);
+        renderCorkboard();
+      });
+    }
+    if ($('list-script')) {
+      $('list-script').addEventListener('change', function (event) {
+        var found = pageFromTarget(event.target);
+        if (!found.page) return;
+        if (event.target.getAttribute('data-role') === 'page-issue') {
+          found.page.issueId = event.target.value;
+          persist(true);
+          renderScript();
+        }
+        var beatId = event.target.getAttribute('data-page-beat');
+        if (beatId) {
+          found.page.beatIds = found.page.beatIds || [];
+          var at = found.page.beatIds.indexOf(beatId);
+          if (event.target.checked && at === -1) found.page.beatIds.push(beatId);
+          if (!event.target.checked && at !== -1) found.page.beatIds.splice(at, 1);
+          persist(true);
+        }
+      });
+    }
+    if ($('list-plotBeats')) {
+      $('list-plotBeats').addEventListener('change', function (event) {
+        onListInput('plotBeats', event);
+      });
+    }
+  };
+
+  var _normalizeStatePlot = normalizeState;
+  normalizeState = function (raw) {
+    var next = _normalizeStatePlot(raw);
+    var prefs = raw && raw.prefs && typeof raw.prefs === 'object' ? raw.prefs : {};
+    next.prefs.corkMode = prefs.corkMode === 'issue' ? 'issue' : 'rows';
+    return next;
+  };
+  var _emptyStatePlot = emptyState;
+  emptyState = function () {
+    var next = _emptyStatePlot();
+    next.prefs.corkMode = 'rows';
+    return next;
+  };
+
 
   function init() {
     var ready = function () {
