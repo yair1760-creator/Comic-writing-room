@@ -76,8 +76,26 @@ html.guide-keyboard .guide-strip { display: none; }
 .title-card h2 .term-hint,
 .field > span .term-hint,
 .cork-subhead .term-hint {
-  min-height: 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 4px;
   color: inherit;
+}
+.field[hidden] { display: none !important; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
 }
 
 .section-help {
@@ -268,6 +286,14 @@ textarea::placeholder {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+@media (max-width: 640px) {
+  input::placeholder,
+  textarea::placeholder {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+}
 
 .beat-stack { display: flex; flex-direction: column; gap: 12px; }
 .beat-card { padding-top: 42px; }
@@ -384,7 +410,9 @@ textarea::placeholder {
   .section-help,
   .guide-strip .btn,
   .guide-strip-close,
-  .disclose-row {
+  .disclose-row,
+  .check-row {
     min-height: 44px;
   }
+  .term-hint { min-width: 44px; }
 }

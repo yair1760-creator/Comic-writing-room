@@ -2286,6 +2286,7 @@ button:focus-visible {
   function showToast(message) {
     var root = $('toasts');
     if (!root) return;
+    root.innerHTML = '';
     var node = document.createElement('div');
     node.className = 'toast';
     node.textContent = message;
@@ -4171,7 +4172,7 @@ button:focus-visible {
       section.appendChild(toolbar);
       var row = el('div', { className: 'cork-cards', 'data-cork-list': listName });
       var list = state[listName] || [];
-      if (!list.length) row.appendChild(el('p', { className: 'empty', text: 'No cards yet.' }));
+      if (!list.length) row.appendChild(el('p', { className: 'empty', text: listName === 'issues' ? 'Issues group the beats and pages of the story.' : 'Plot beats are the turning points you can move into order.' }));
       list.forEach(function (item, index) {
         var rot = (parseInt(String(item.id).replace(/[^0-9]/g, '').slice(-2) || '0', 10) % 7) - 3;
         var card = el('div', { className: 'index-card', draggable: 'true', 'data-id': item.id, 'data-list': listName });
@@ -5160,7 +5161,7 @@ button:focus-visible {
     description: 'What would a stranger notice first?',
     abilities: 'What can they do?',
     weakness: 'What limits them?',
-    titleIssue: 'What is this chapter called?',
+    titleIssue: 'Number or title?',
     summary: 'What turns at the end of this chapter?',
     beatTitle: 'What is this beat called?',
     beatSummary: 'What changes in this beat?',
@@ -5189,6 +5190,23 @@ button:focus-visible {
     storyRole: 'What part does this play in the story?',
     moodCaption: 'Why does this image matter?',
     moodBelongs: 'Which scene or character is this for?'
+  };
+
+  var MOBILE_HINTS = {
+    pitch: 'Who wants what?',
+    theme: 'What question keeps returning?',
+    worldRules: 'Which rule cannot break?',
+    factions: 'What does this group protect?',
+    plotOutline: 'What changes by the last page?',
+    appearance: 'What is noticed first?',
+    personality: 'How do they act under pressure?',
+    description: 'What is noticed first?',
+    summary: 'What turns at the end?',
+    need: 'What do they need?',
+    arcStart: 'How do they see the world?',
+    arcBreak: 'What shakes that view?',
+    turnNote: 'What appears after the turn?',
+    titleIssue: 'Number or title?'
   };
 
   var SECTION_HELP = {
@@ -5321,7 +5339,7 @@ button:focus-visible {
       ]
     },
     kishotenketsu: {
-      label: 'Kishotenketsu',
+      label: 'Kishōtenketsu',
       beats: [
         ['Ki — introduction', 'What is shown first?'],
         ['Sho — development', 'What deepens without a fight?'],
@@ -5372,7 +5390,9 @@ button:focus-visible {
 
   function hintFor(key, fallback) {
     if (!guidanceOn()) return fallback;
-    return clipHint(HINTS[key] || fallback);
+    var narrow = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    var source = narrow && MOBILE_HINTS[key] ? MOBILE_HINTS[key] : (HINTS[key] || fallback);
+    return clipHint(source);
   }
 
   function closeHintSurfaces() {
@@ -5750,7 +5770,7 @@ button:focus-visible {
     var issueSel = el('select', { 'data-field': 'linkedIssueId', 'aria-label': 'Linked chapter' });
     issueSel.appendChild(el('option', { value: '', text: 'No chapter yet' }));
     (state.issues || []).forEach(function (issue) {
-      issueSel.appendChild(el('option', { value: issue.id, text: issue.title || 'Untitled' }));
+      issueSel.appendChild(el('option', { value: issue.id, text: typeof issueLabel === 'function' ? issueLabel(issue) : (issue.title || 'Untitled') }));
     });
     issueSel.value = item.linkedIssueId || '';
     issueLab.appendChild(issueSel);
@@ -5851,10 +5871,19 @@ button:focus-visible {
       if (node.parentNode) node.parentNode.removeChild(node);
     });
     node.appendChild(undo);
+    root.innerHTML = '';
     root.appendChild(node);
     setTimeout(function () {
       if (node.parentNode) node.parentNode.removeChild(node);
-    }, 8000);
+    }, 5000);
+  }
+
+  function dismissUndoToast() {
+    var root = $('toasts');
+    if (!root) return;
+    root.querySelectorAll('.toast.is-action').forEach(function (node) {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    });
   }
 
   function openTemplatePicker() {
@@ -5944,7 +5973,7 @@ button:focus-visible {
           'data-panel-options': panel.id,
           'aria-expanded': panelOpen ? 'true' : 'false',
           'aria-label': 'Panel options',
-          text: panelOpen ? 'More options ▾' : 'More options ▸'
+          text: panelOpen ? 'Panel options ▾' : 'Panel options ▸'
         });
         card.appendChild(panelBtn);
         var opts = el('div', { className: 'disclose-body panel-options' });
@@ -6273,7 +6302,13 @@ button:focus-visible {
       if (dataAttrs && dataAttrs['data-role'] === 'panel-caption') key = 'caption';
       if (key === 'title' && field.label === 'Number or title') key = 'titleIssue';
       if (key === 'title' && field.label === 'Title') key = 'beatTitle';
-      if (key === 'summary' && field.label === 'Summary') key = field.placeholder === 'Summary' ? 'beatSummary' : 'summary';
+      if (key === 'summary' && field.label === 'Summary') {
+        if (field.placeholder && field.placeholder !== 'Summary' && field.placeholder.indexOf('?') !== -1) {
+          copy.placeholder = field.placeholder;
+          return _fieldControl(copy, value, dataAttrs);
+        }
+        key = 'beatSummary';
+      }
       copy.placeholder = hintFor(key, field.placeholder || field.label);
     }
     return _fieldControl(copy, value, dataAttrs);
@@ -6316,7 +6351,9 @@ button:focus-visible {
       root.querySelectorAll('input, textarea').forEach(function (node) {
         if (!guidanceOn()) return;
         var field = node.getAttribute('data-field');
-        if (field && HINTS[field]) node.setAttribute('placeholder', hintFor(field, node.getAttribute('placeholder')));
+        if (listName === 'issues' && field === 'title') field = 'titleIssue';
+        if (listName === 'plotBeats' && field === 'summary') return;
+        if (field && (HINTS[field] || MOBILE_HINTS[field])) node.setAttribute('placeholder', hintFor(field, node.getAttribute('placeholder')));
       });
       markTerms(root);
     }
@@ -6351,6 +6388,7 @@ button:focus-visible {
   var _setSection = setSection;
   setSection = function (id) {
     closeHintSurfaces();
+    dismissUndoToast();
     _setSection(id);
     syncGuideStrip();
     var panel = $('panel-' + id);
@@ -6597,6 +6635,14 @@ button:focus-visible {
 
 
   /* ---- plot views: one model, links only, no story text ---- */
+  function issueLabel(issue) {
+    if (!issue) return 'Issue';
+    var custom = (issue.title || '').trim();
+    if (custom) return custom;
+    var index = findIndex(state.issues || [], issue.id);
+    return 'Issue ' + (index + 1);
+  }
+
   function beatIssueId(beat) {
     return (beat && (beat.issueId || beat.linkedIssueId)) || '';
   }
@@ -6695,7 +6741,7 @@ button:focus-visible {
       var issue = issueById(beatIssueId(item));
       if (issue) {
         links.push({
-          label: (issue.title || 'Issue') + ' · ' + pagesForIssue(issue.id).length + ' pages',
+          label: issueLabel(issue) + ' · ' + pagesForIssue(issue.id).length + ' pages',
           go: function () { jumpTo('issues', 'issues', issue.id); }
         });
       }
@@ -6715,7 +6761,7 @@ button:focus-visible {
         { 'data-field': 'title', 'data-role': 'item-field' }
       ));
       var summary = fieldControl(
-        { key: 'summary', label: 'Summary', type: 'textarea', placeholder: item.beatQuestion ? clipHint(item.beatQuestion) : hintFor('beatSummary', 'Summary') },
+        { key: 'summary', label: 'Summary', type: 'textarea', placeholder: item.beatQuestion || hintFor('beatSummary', 'Summary') },
         item.summary,
         { 'data-field': 'summary', 'data-role': 'item-field' }
       );
@@ -6745,7 +6791,7 @@ button:focus-visible {
         var sel = el('select', { 'data-field': 'issueId', 'aria-label': 'Issue for this beat' });
         sel.appendChild(el('option', { value: '', text: 'Not placed' }));
         state.issues.forEach(function (issueItem, issueIndex) {
-          sel.appendChild(el('option', { value: issueItem.id, text: (issueItem.title || 'Issue ' + (issueIndex + 1)) }));
+          sel.appendChild(el('option', { value: issueItem.id, text: issueLabel(issueItem) }));
         });
         sel.value = beatIssueId(item);
         lab.appendChild(sel);
@@ -6790,10 +6836,10 @@ button:focus-visible {
       if (!row) return;
       var beats = beatsForIssue(issue.id).length;
       var pages = pagesForIssue(issue.id).length;
-      var title = (issue.title || '').trim() || ('Issue ' + (index + 1));
+      var custom = (issue.title || '').trim();
       var line = (issue.summary || '').trim().split('\n')[0];
       row.textContent = '';
-      row.appendChild(el('span', { text: 'Issue ' + (index + 1) + ' · ' + title }));
+      row.appendChild(el('span', { text: custom ? ('Issue ' + (index + 1) + ' · ' + custom) : ('Issue ' + (index + 1)) }));
       if (line) row.appendChild(el('span', { className: 'issue-meta', text: line }));
       if (beats || pages) row.appendChild(el('span', { className: 'issue-meta', text: 'Beats ' + beats + ' · Pages ' + pages }));
     });
@@ -6872,12 +6918,13 @@ button:focus-visible {
     openSheet('Assign beats', function (body) {
       body.appendChild(el('p', { text: 'Link existing beats. Nothing is rewritten.' }));
       (state.plotBeats || []).forEach(function (beat) {
-        var lab = el('label', { className: 'aid-row' });
+        var lab = el('label', { className: 'check-row' });
         var box = el('input', { type: 'checkbox', 'aria-label': beatLabel(beat) });
         box.checked = beatIssueId(beat) === issue.id;
         box.addEventListener('change', function () {
           setBeatIssue(beat, box.checked ? issue.id : '');
           persist(true);
+          renderList('issues');
         });
         lab.appendChild(box);
         lab.appendChild(document.createTextNode(' ' + beatLabel(beat)));
@@ -6998,7 +7045,7 @@ button:focus-visible {
       var move = el('select', { 'data-move-beat': beat.id, 'aria-label': 'Move to issue' });
       move.appendChild(el('option', { value: '', text: 'Move to issue…' }));
       (state.issues || []).forEach(function (issue, index) {
-        move.appendChild(el('option', { value: issue.id, text: issue.title || ('Issue ' + (index + 1)) }));
+        move.appendChild(el('option', { value: issue.id, text: issueLabel(issue) }));
       });
       move.appendChild(el('option', { value: '__none', text: 'Not placed' }));
       card.appendChild(move);
@@ -7075,7 +7122,7 @@ button:focus-visible {
       var issue = issueById(page.issueId);
       if (issue) {
         links.push({
-          label: issue.title || 'Issue',
+          label: issueLabel(issue),
           go: function () { jumpTo('issues', 'issues', issue.id); }
         });
       }
@@ -7094,27 +7141,24 @@ button:focus-visible {
           var sel = el('select', { 'data-role': 'page-issue', 'aria-label': 'Issue for this page' });
           sel.appendChild(el('option', { value: '', text: 'No issue' }));
           state.issues.forEach(function (issueItem, issueIndex) {
-            sel.appendChild(el('option', { value: issueItem.id, text: issueItem.title || ('Issue ' + (issueIndex + 1)) }));
+            sel.appendChild(el('option', { value: issueItem.id, text: issueLabel(issueItem) }));
           });
           sel.value = page.issueId || '';
           head.appendChild(sel);
         }
       }
-      if (guidanceFull() && (state.plotBeats || []).length) {
-        var opts = block.querySelector('.page-options');
-        if (opts && !opts.querySelector('[data-role="page-beats"]')) {
-          var beatLab = el('div', { className: 'field', 'data-role': 'page-beats' });
-          beatLab.appendChild(el('span', { text: 'Beats on this page' }));
-          state.plotBeats.forEach(function (beat) {
-            var lab = el('label', { className: 'aid-row' });
-            var box = el('input', { type: 'checkbox', 'data-page-beat': beat.id, 'aria-label': beatLabel(beat) });
-            box.checked = (page.beatIds || []).indexOf(beat.id) !== -1;
-            lab.appendChild(box);
-            lab.appendChild(document.createTextNode(' ' + beatLabel(beat)));
-            beatLab.appendChild(lab);
-          });
-          opts.appendChild(beatLab);
-        }
+      if ((state.plotBeats || []).length && !block.querySelector('[data-role="page-beats"]')) {
+        var beatLab = el('div', { className: 'field', 'data-role': 'page-beats' });
+        beatLab.appendChild(el('span', { text: 'Beats on this page' }));
+        state.plotBeats.forEach(function (beat) {
+          var lab = el('label', { className: 'check-row' });
+          var box = el('input', { type: 'checkbox', 'data-page-beat': beat.id, 'aria-label': beatLabel(beat) });
+          box.checked = (page.beatIds || []).indexOf(beat.id) !== -1;
+          lab.appendChild(box);
+          lab.appendChild(document.createTextNode(' ' + beatLabel(beat)));
+          beatLab.appendChild(lab);
+        });
+        block.appendChild(beatLab);
       }
     });
   }
